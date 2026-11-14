@@ -1,26 +1,135 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---- Palette -------------------------------------------------------------
+   Warm ivory paper, vermilion ink, marigold and gold. Built to read like a
+   printed invitation card rather than a dashboard.
+   ------------------------------------------------------------------------ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  --paper: #fffaf0;
+  --paper-raised: #fffdf8;
+  --paper-sunk: #faf0dd;
+  --ink: #2b1a12;
+  --ink-soft: #6b5544;
+  --ink-faint: #9a8470;
+  --maroon: #86141b;
+  --marigold: #e8820c;
+  --gold: #b07d16;
+  --gold-hairline: #e3cc96;
+  --mehndi: #4f6b2a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #1a1013;
+    --paper-raised: #241619;
+    --paper-sunk: #130b0d;
+    --ink: #f6e9dc;
+    --ink-soft: #cdb6a2;
+    --ink-faint: #9b8373;
+    --maroon: #e8a0a4;
+    --marigold: #f5a93d;
+    --gold: #e0bc68;
+    --gold-hairline: #4a3426;
+    --mehndi: #a3bd74;
   }
 }
 
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-maroon: var(--maroon);
+  --color-marigold: var(--marigold);
+  --color-gold: var(--gold);
+  --color-gold-hairline: var(--gold-hairline);
+  --color-mehndi: var(--mehndi);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-deva: var(--font-deva);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* A faint woven texture, so large ivory areas don't read as flat white. */
+.paper-texture {
+  background-image:
+    radial-gradient(
+      circle at 20% 15%,
+      color-mix(in srgb, var(--marigold) 7%, transparent) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 85% 75%,
+      color-mix(in srgb, var(--maroon) 6%, transparent) 0%,
+      transparent 40%
+    );
+}
+
+/* Thin double rule, the way invitation borders are printed. */
+.gold-rule {
+  border-image: linear-gradient(
+      to right,
+      transparent,
+      var(--gold-hairline) 15%,
+      var(--gold) 50%,
+      var(--gold-hairline) 85%,
+      transparent
+    )
+    1;
+}
+
+@keyframes petal-drift {
+  0% {
+    transform: translateY(-8%) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(115vh) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+.petal {
+  animation: petal-drift linear infinite;
+}
+
+@keyframes seal-press {
+  0% {
+    transform: scale(0.72) rotate(-14deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.07) rotate(3deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.seal-press {
+  animation: seal-press 520ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal {
+    animation: none;
+    opacity: 0;
+  }
+  .seal-press {
+    animation: none;
+  }
 }
