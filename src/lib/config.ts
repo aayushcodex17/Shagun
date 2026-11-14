@@ -21,6 +21,8 @@ export interface EnvelopeDesign {
   ink: string;
   /** Accent used for the seal and motif strokes. */
   seal: string;
+  /** Ink for the glyph stamped on the seal. Paired with `seal` for contrast. */
+  sealInk: string;
 }
 
 export const envelopes: EnvelopeDesign[] = [
@@ -32,6 +34,7 @@ export const envelopes: EnvelopeDesign[] = [
     face: "from-amber-400 via-orange-500 to-orange-600",
     ink: "text-orange-950",
     seal: "#7c2d12",
+    sealInk: "#fff7ed",
   },
   {
     id: "kumkum",
@@ -41,6 +44,7 @@ export const envelopes: EnvelopeDesign[] = [
     face: "from-rose-700 via-red-700 to-red-900",
     ink: "text-rose-50",
     seal: "#fcd34d",
+    sealInk: "#7f1d1d",
   },
   {
     id: "mor",
@@ -50,6 +54,7 @@ export const envelopes: EnvelopeDesign[] = [
     face: "from-teal-600 via-emerald-700 to-cyan-800",
     ink: "text-emerald-50",
     seal: "#fcd34d",
+    sealInk: "#064e3b",
   },
   {
     id: "ambi",
@@ -59,6 +64,7 @@ export const envelopes: EnvelopeDesign[] = [
     face: "from-fuchsia-600 via-pink-600 to-rose-700",
     ink: "text-pink-50",
     seal: "#fde68a",
+    sealInk: "#831843",
   },
   {
     id: "mandala",
@@ -68,6 +74,7 @@ export const envelopes: EnvelopeDesign[] = [
     face: "from-amber-50 via-yellow-100 to-amber-200",
     ink: "text-amber-900",
     seal: "#b45309",
+    sealInk: "#fffbeb",
   },
 ];
 

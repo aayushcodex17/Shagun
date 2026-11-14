@@ -61,7 +61,7 @@ export function Envelope({
       >
         <span
           className="font-deva text-[13px] leading-none"
-          style={{ color: design.face.includes("amber-50") ? "#fff" : "#00000099" }}
+          style={{ color: design.sealInk }}
         >
           शु
         </span>
