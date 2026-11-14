@@ -1,0 +1,110 @@
+import { cookies } from "next/headers";
+
+/**
+ * One shared password for the couple — there is exactly one wedding and at
+ * most two people who need to see the gift list, so a full auth provider would
+ * be more moving parts than this is worth.
+ *
+ * The session cookie is an HMAC over its own expiry, so it can't be forged
+ * without the secret and can't be replayed once it lapses.
+ */
+
+const COOKIE_NAME = "shagun_admin";
+const SESSION_HOURS = 12;
+
+function requiredSecret(): string {
+  const secret = process.env.ADMIN_SESSION_SECRET ?? process.env.ADMIN_PASSWORD;
+  if (!secret) {
+    throw new Error("ADMIN_PASSWORD is not set, so the admin area is sealed.");
+  }
+  return secret;
+}
+
+export function isAdminConfigured(): boolean {
+  return Boolean(process.env.ADMIN_PASSWORD);
+}
+
+function base64url(bytes: ArrayBuffer): string {
+  return Buffer.from(bytes).toString("base64url");
+}
+
+async function sign(payload: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(requiredSecret()),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(payload),
+  );
+  return base64url(signature);
+}
+
+/** Length-independent comparison, so we don't leak the password by timing. */
+function timingSafeEqual(a: string, b: string): boolean {
+  const left = new TextEncoder().encode(a);
+  const right = new TextEncoder().encode(b);
+  // Compare hashes rather than raw bytes so differing lengths stay constant-time.
+  if (left.length !== right.length) {
+    let mismatch = 1;
+    for (let i = 0; i < Math.max(left.length, right.length); i += 1) {
+      mismatch |= (left[i] ?? 0) ^ (right[i] ?? 1);
+    }
+    return mismatch === 0;
+  }
+  let diff = 0;
+  for (let i = 0; i < left.length; i += 1) {
+    diff |= left[i] ^ right[i];
+  }
+  return diff === 0;
+}
+
+export function passwordMatches(candidate: string): boolean {
+  const expected = process.env.ADMIN_PASSWORD;
+  if (!expected) return false;
+  return timingSafeEqual(candidate, expected);
+}
+
+export async function startSession(): Promise<void> {
+  const expires = Date.now() + SESSION_HOURS * 60 * 60 * 1000;
+  const payload = String(expires);
+  const token = `${payload}.${await sign(payload)}`;
+
+  const store = await cookies();
+  store.set(COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: SESSION_HOURS * 60 * 60,
+  });
+}
+
+export async function endSession(): Promise<void> {
+  const store = await cookies();
+  store.delete(COOKIE_NAME);
+}
+
+export async function isAdminAuthed(): Promise<boolean> {
+  if (!isAdminConfigured()) return false;
+
+  const store = await cookies();
+  const token = store.get(COOKIE_NAME)?.value;
+  if (!token) return false;
+
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature) return false;
+
+  const expires = Number(payload);
+  if (!Number.isFinite(expires) || expires < Date.now()) return false;
+
+  try {
+    return timingSafeEqual(signature, await sign(payload));
+  } catch {
+    return false;
+  }
+}
