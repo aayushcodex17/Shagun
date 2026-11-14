@@ -169,6 +169,15 @@ export function Envelope({
       <g clipPath={`url(#flap-clip-${uid})`}>
         <g className="env-flap" filter={`url(#fold-${uid})`}>
           <path d="M0 0 L350 0 L175 143 Z" fill={`url(#flap-${uid})`} />
+          {/* The inside of the flap. Faded in halfway through the turn, which
+              is the moment the flap passes upright and you would start seeing
+              its underside — cheaper and far more predictable than relying on
+              backface-visibility inside an SVG. */}
+          <path
+            className="env-lining"
+            d="M0 0 L350 0 L175 143 Z"
+            fill={design.lining}
+          />
           <path
             d="M0 0 L350 0 L175 143 Z"
             fill="none"

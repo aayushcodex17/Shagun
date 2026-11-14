@@ -221,7 +221,7 @@ export function GiftFlow({ dreams }: { dreams: DreamChoice[] }) {
             The envelope is yours to choose. The blessing inside is what counts.
           </p>
 
-          <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <ul className="mt-20 grid grid-cols-2 gap-4 gap-y-9 sm:grid-cols-3 sm:gap-y-12">
             {envelopes.map((option) => {
               const selected = option.id === design.id;
               return (

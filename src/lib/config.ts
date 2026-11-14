@@ -23,6 +23,8 @@ export interface EnvelopeDesign {
   fold: string;
   /** Hairline along each fold. */
   crease: string;
+  /** The paper inside the flap, seen once it turns past upright. */
+  lining: string;
   /** Wax seal, and the glyph stamped into it. */
   seal: string;
   sealInk: string;
@@ -43,6 +45,7 @@ export const envelopes: EnvelopeDesign[] = [
     flap: ["#FFBE42", "#EE8A1B"],
     fold: "#C9560C",
     crease: "#FFD98A",
+    lining: "#FFEBC8",
     seal: "#6E2608",
     sealInk: "#FFE3B8",
     ink: "#4A1B04",
@@ -58,6 +61,7 @@ export const envelopes: EnvelopeDesign[] = [
     flap: ["#BD1823", "#860D16"],
     fold: "#700A12",
     crease: "#E8A24C",
+    lining: "#F7DCA0",
     seal: "#EFBE4E",
     sealInk: "#5F0710",
     ink: "#FFE6D2",
@@ -73,6 +77,7 @@ export const envelopes: EnvelopeDesign[] = [
     flap: ["#149184", "#0A5A60"],
     fold: "#0A4F55",
     crease: "#6FCDB8",
+    lining: "#E8F3E2",
     seal: "#EFBE4E",
     sealInk: "#07424C",
     ink: "#E4F5EE",
@@ -88,6 +93,7 @@ export const envelopes: EnvelopeDesign[] = [
     flap: ["#D61E78", "#99104F"],
     fold: "#8A1049",
     crease: "#F7A8C8",
+    lining: "#FBE3A0",
     seal: "#FADFA0",
     sealInk: "#7E0C44",
     ink: "#FFE2EF",
@@ -103,6 +109,7 @@ export const envelopes: EnvelopeDesign[] = [
     flap: ["#FDF5E3", "#EEDFB0"],
     fold: "#DCC185",
     crease: "#FFFBEF",
+    lining: "#E4CB92",
     seal: "#9E5F0A",
     sealInk: "#FFF4DF",
     ink: "#58370A",

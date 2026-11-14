@@ -256,60 +256,111 @@
 }
 
 /* ---- Envelope opening ----
-   Hovering (or keyboard-focusing) a lifafa swings its flap back and slides
-   the card out. Driven by `.group` on whatever wraps the envelope, or by
-   `data-open` for the confirmation screen, so one set of rules serves both.
+   A lifafa does not open all at once, so neither does this. The seal breaks,
+   the flap begins to lift, its lining comes into view as it passes upright,
+   and only then does the card slide out. Closing runs the same beats in
+   reverse and faster — an exit that matches its entrance feels sluggish.
+
+   Driven by `.group` on whatever wraps the envelope, or by `data-open` for
+   the confirmation screen, so one set of rules serves both.
 
    The flap turns about `transform-box: fill-box` — without it the origin is
    the whole SVG viewport and the flap swings from the wrong axis. */
-.env-flap {
-  transform-box: fill-box;
-  transform-origin: top center;
-  transition: transform 620ms var(--enter-ease);
+
+:root {
+  /* Arrives with a little weight behind it and settles, rather than easing
+     politely to a stop. */
+  --env-open: cubic-bezier(0.22, 1.14, 0.36, 1);
+  --env-close: cubic-bezier(0.55, 0.06, 0.4, 0.95);
 }
 
+.env-flap,
+.env-card,
+.env-seal,
+.env-lining {
+  transform-box: fill-box;
+}
+
+/* ---- Closing (the resting state) ---- */
+
 .env-card {
-  transition: transform 620ms var(--enter-ease);
+  transform-origin: center center;
+  filter: drop-shadow(0 2px 3px rgb(43 26 18 / 0.18));
+  transition:
+    transform 400ms var(--env-close) 0ms,
+    filter 400ms linear 0ms;
+}
+
+.env-flap {
+  transform-origin: top center;
+  transition: transform 380ms var(--env-close) 170ms;
+}
+
+.env-lining {
+  opacity: 0;
+  transition: opacity 120ms linear 170ms;
 }
 
 .env-seal {
-  transform-box: fill-box;
-  transform-origin: center;
+  transform-origin: center center;
   transition:
-    transform 320ms var(--enter-ease),
-    opacity 240ms linear;
+    transform 220ms var(--env-open) 420ms,
+    opacity 180ms linear 420ms;
+}
+
+/* ---- Opening ---- */
+
+.group:hover .env-seal,
+.group:focus-visible .env-seal,
+.group:focus-within .env-seal,
+[data-open] .env-seal {
+  /* Breaks first, and tips as it goes — wax does not dissolve politely. */
+  transform: scale(0.5) rotate(-18deg);
+  opacity: 0;
+  transition:
+    transform 200ms var(--env-close) 0ms,
+    opacity 160ms linear 0ms;
 }
 
 .group:hover .env-flap,
 .group:focus-visible .env-flap,
 .group:focus-within .env-flap,
 [data-open] .env-flap {
-  transform: rotateX(-168deg);
+  transform: rotateX(-170deg);
+  transition: transform 560ms var(--env-open) 110ms;
+}
+
+.group:hover .env-lining,
+.group:focus-visible .env-lining,
+.group:focus-within .env-lining,
+[data-open] .env-lining {
+  opacity: 1;
+  /* The moment the flap passes upright. Not half its duration: the opening
+     curve is front-loaded, so it crosses 90 degrees around 230ms, not 390ms.
+     Timed to the midpoint instead, the outer face shows mirrored first. */
+  transition: opacity 110ms linear 205ms;
 }
 
 .group:hover .env-card,
 .group:focus-visible .env-card,
 .group:focus-within .env-card,
 [data-open] .env-card {
-  transform: translateY(-118px);
-}
-
-/* The seal breaks as the flap lifts — it cannot still be holding it shut. */
-.group:hover .env-seal,
-.group:focus-visible .env-seal,
-.group:focus-within .env-seal,
-[data-open] .env-seal {
-  transform: scale(0.55);
-  opacity: 0;
+  /* The slight tilt stops it reading as a rectangle on a rail. */
+  transform: translateY(-118px) rotate(-1.4deg);
+  filter: drop-shadow(0 14px 18px rgb(43 26 18 / 0.3));
+  transition:
+    transform 620ms var(--env-open) 300ms,
+    filter 620ms linear 300ms;
 }
 
 /* Opening is meaningful, not decorative, so it still happens with motion
-   reduced — it simply happens at once rather than easing. */
+   reduced — it simply happens at once, with no stagger to sit through. */
 @media (prefers-reduced-motion: reduce) {
   .env-flap,
   .env-card,
-  .env-seal {
-    transition: none;
+  .env-seal,
+  .env-lining {
+    transition: none !important;
   }
 }
 
