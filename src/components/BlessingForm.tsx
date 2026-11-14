@@ -107,7 +107,7 @@ export function BlessingForm() {
       <button
         type="submit"
         disabled={busy || guestName.trim().length < 2 || message.trim().length < 2}
-        className="mt-5 w-full rounded-full bg-maroon px-6 py-3 text-sm font-medium text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+        className="mt-5 w-full rounded-full bg-maroon-fill px-6 py-3 text-sm font-medium text-on-maroon transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {busy ? "Sending…" : "Send blessing"}
       </button>

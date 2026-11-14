@@ -86,7 +86,7 @@ async function AdminView({
           )}
           <button
             type="submit"
-            className="w-full rounded-full bg-maroon px-6 py-3 text-sm font-medium text-white transition hover:brightness-110"
+            className="w-full rounded-full bg-maroon-fill px-6 py-3 text-sm font-medium text-on-maroon transition hover:brightness-110"
           >
             Open the register
           </button>

@@ -13,6 +13,10 @@
   --ink-soft: #6b5544;
   --ink-faint: #9a8470;
   --maroon: #86141b;
+  /* `maroon` is an accent for TEXT and flips light in dark mode, so solid
+     buttons need their own pair that stays dark-on-light in both. */
+  --maroon-fill: #86141b;
+  --on-maroon: #fffaf0;
   --marigold: #e8820c;
   --gold: #b07d16;
   --gold-hairline: #e3cc96;
@@ -28,6 +32,8 @@
     --ink-soft: #cdb6a2;
     --ink-faint: #9b8373;
     --maroon: #e8a0a4;
+    --maroon-fill: #8f2127;
+    --on-maroon: #ffecea;
     --marigold: #f5a93d;
     --gold: #e0bc68;
     --gold-hairline: #4a3426;
@@ -43,6 +49,8 @@
   --color-ink-soft: var(--ink-soft);
   --color-ink-faint: var(--ink-faint);
   --color-maroon: var(--maroon);
+  --color-maroon-fill: var(--maroon-fill);
+  --color-on-maroon: var(--on-maroon);
   --color-marigold: var(--marigold);
   --color-gold: var(--gold);
   --color-gold-hairline: var(--gold-hairline);

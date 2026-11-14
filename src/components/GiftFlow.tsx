@@ -122,7 +122,7 @@ export function GiftFlow() {
             design={design}
             amountPaise={amountPaise}
             toLine={showName ? guestName : "a well-wisher"}
-            size="lg"
+            open
           />
         </div>
         <p className="font-deva text-sm text-maroon">धन्यवाद</p>
@@ -136,7 +136,7 @@ export function GiftFlow() {
         <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/blessings"
-            className="rounded-full bg-maroon px-7 py-3 text-sm font-medium text-white transition hover:brightness-110"
+            className="rounded-full bg-maroon-fill px-7 py-3 text-sm font-medium text-on-maroon transition hover:brightness-110"
           >
             See the blessings
           </Link>
@@ -166,7 +166,7 @@ export function GiftFlow() {
                 <span
                   className={`flex h-6 w-6 items-center justify-center rounded-full border text-[11px] tabular-nums transition ${
                     state === "now"
-                      ? "border-maroon bg-maroon text-white"
+                      ? "border-maroon bg-maroon-fill text-on-maroon"
                       : state === "done"
                         ? "border-gold bg-paper-sunk text-gold"
                         : "border-gold-hairline text-ink-faint"
@@ -217,7 +217,7 @@ export function GiftFlow() {
                         : "ring-1 ring-transparent hover:bg-paper-sunk"
                     }`}
                   >
-                    <Envelope design={option} size="sm" />
+                    <Envelope design={option} />
                     <p className="mt-2 text-xs font-medium text-ink">
                       {option.name}
                     </p>
@@ -264,7 +264,7 @@ export function GiftFlow() {
                     aria-pressed={selected}
                     className={`w-full rounded-lg border py-3 text-sm font-medium tabular-nums transition focus-visible:ring-2 focus-visible:ring-maroon focus-visible:outline-none ${
                       selected
-                        ? "border-maroon bg-maroon text-white"
+                        ? "border-maroon bg-maroon-fill text-on-maroon"
                         : "border-gold-hairline bg-paper-raised text-ink hover:bg-paper-sunk"
                     }`}
                   >
@@ -293,7 +293,7 @@ export function GiftFlow() {
                 step={1}
                 value={customRupees}
                 onChange={(event) => chooseCustom(event.target.value)}
-                placeholder="2101"
+                placeholder="Enter an amount"
                 className="w-full bg-transparent py-3 text-base tabular-nums outline-none"
               />
             </div>
@@ -314,7 +314,7 @@ export function GiftFlow() {
 
           <div className="mt-8 flex justify-center">
             <div className="w-56">
-              <Envelope design={design} amountPaise={amountPaise} size="md" />
+              <Envelope design={design} amountPaise={amountPaise} />
             </div>
           </div>
 
@@ -421,7 +421,7 @@ export function GiftFlow() {
 
           <a
             href={handoff.upiLink}
-            className="mt-8 block w-full rounded-full bg-maroon px-8 py-4 text-center text-sm font-medium tracking-wide text-white shadow-md transition hover:brightness-110"
+            className="mt-8 block w-full rounded-full bg-maroon-fill px-8 py-4 text-center text-sm font-medium tracking-wide text-on-maroon shadow-md transition hover:brightness-110"
           >
             Open my UPI app
           </a>
@@ -473,7 +473,7 @@ export function GiftFlow() {
                 type="button"
                 onClick={submitUtr}
                 disabled={utr.length !== 12 || busy}
-                className="shrink-0 rounded-lg bg-maroon px-6 py-3 text-sm font-medium text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                className="shrink-0 rounded-lg bg-maroon-fill px-6 py-3 text-sm font-medium text-on-maroon transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {busy ? "Saving…" : "Done"}
               </button>
@@ -558,7 +558,7 @@ function StepNav({
         type="button"
         onClick={onNext}
         disabled={nextDisabled}
-        className="flex-1 rounded-full bg-maroon px-8 py-3.5 text-sm font-medium tracking-wide text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex-1 rounded-full bg-maroon-fill px-8 py-3.5 text-sm font-medium tracking-wide text-on-maroon shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {nextLabel}
       </button>
