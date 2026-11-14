@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CornerFlourish, Divider } from "@/components/Ornament";
+import { Countdown } from "@/components/landing/Countdown";
 import {
   wedding,
   weddingDateParts,
@@ -63,7 +64,7 @@ export function HeroCard() {
 
           <Divider className="enter d3 mx-auto mt-5 h-4 w-44 text-gold" />
 
-          <p className="enter-ink d3 mt-8 text-[11px] tracking-[0.34em] text-ink-faint uppercase">
+          <p className="enter-ink d3 mt-7 font-script text-2xl leading-tight text-ink-soft sm:text-3xl">
             With the blessings of our families
           </p>
 
@@ -98,6 +99,9 @@ export function HeroCard() {
             <p className="mt-3 text-[11px] tracking-[0.32em] text-ink-faint uppercase">
               {wedding.venue}
             </p>
+            <div className="mt-4">
+              <Countdown date={wedding.date} />
+            </div>
           </div>
 
           <p className="enter-ink d6 font-display mx-auto mt-10 max-w-md text-xl leading-relaxed text-ink-soft italic sm:text-2xl">
@@ -119,7 +123,7 @@ export function HeroCard() {
             </Link>
           </div>
 
-          <p className="enter d7 font-deva mt-8 text-xs text-ink-faint">
+          <p className="enter d7 mt-8 font-script text-xl text-ink-faint">
             {wedding.hashtag}
           </p>
         </div>

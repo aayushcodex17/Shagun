@@ -74,6 +74,7 @@
   --font-display: var(--font-display);
   --font-sans: var(--font-body);
   --font-deva: var(--font-deva);
+  --font-script: var(--font-script);
 }
 
 /* Tailwind's Preflight resets button cursors to `default`, so every control
@@ -83,6 +84,13 @@
 button:not(:disabled),
 [role="button"]:not([aria-disabled="true"]) {
   cursor: pointer;
+}
+
+/* The sticky gift button is fixed to the bottom of the landing page, so
+   anything scrolled into view must stop short of it — otherwise it covers
+   the control a keyboard user just focused (WCAG 2.2 focus-not-obscured). */
+html {
+  scroll-padding-bottom: 6rem;
 }
 
 body {

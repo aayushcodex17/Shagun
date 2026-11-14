@@ -6,6 +6,7 @@ import { Divider } from "@/components/Ornament";
 import { Petals } from "@/components/Petals";
 import { Atmosphere } from "@/components/landing/Atmosphere";
 import { HeroCard } from "@/components/landing/HeroCard";
+import { StickyGift } from "@/components/landing/StickyGift";
 import { Stagger } from "@/components/motion/Stagger";
 import { Reveal } from "@/components/motion/Reveal";
 import {
@@ -25,6 +26,7 @@ export default function HomePage() {
 
       <div className="relative mx-auto w-full max-w-3xl px-4">
         <HeroCard />
+        <StickyGift />
 
         <Suspense fallback={null}>
           <Dreams />
@@ -82,7 +84,7 @@ export default function HomePage() {
           </div>
         </Reveal>
 
-        <footer className="mt-24 pb-16 text-center">
+        <footer className="mt-24 pb-28 text-center">
           <Divider className="mx-auto h-3 w-24 text-gold/50" />
           <p className="mt-5 text-xs text-ink-faint">
             Made with love for {coupleNames()} · {weddingDateLong()}
