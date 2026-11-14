@@ -1,0 +1,256 @@
+/* ---- Landing -------------------------------------------------------------
+   The invitation's entrance, and the atmosphere behind it.
+
+   Everything here animates `opacity`, `transform`, `filter` or a background
+   position — never a box-model property — so none of it can shift the page.
+   Every effect is opt-in under `prefers-reduced-motion: no-preference`, so
+   the reduced-motion default is simply the finished state. Anything that
+   would be invisible without its animation (the foil sweep, which paints the
+   text with a clipped gradient) is defined ONLY inside that query.
+   ------------------------------------------------------------------------ */
+
+:root {
+  --enter-ease: cubic-bezier(0.16, 0.84, 0.25, 1);
+}
+
+/* ---- Atmosphere ---- */
+
+/* A huge, very faint mandala turning behind the card. Slow enough that you
+   notice it only if you look for it. */
+@keyframes mandala-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Warm light pooling and breathing behind the paper. */
+@keyframes glow-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(0, -3%, 0) scale(1.12);
+    opacity: 0.8;
+  }
+}
+
+/* ---- Entrance ---- */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Type that resolves out of a soft focus, the way ink settles into paper. */
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    filter: blur(10px);
+  }
+  60% {
+    filter: blur(1.5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* The engraved frame drawing itself, one edge at a time.
+   Scaling an edge beats stroke-dashoffset here: `pathLength` normalisation
+   is unreliable once `vector-effect: non-scaling-stroke` and a non-uniform
+   `preserveAspectRatio` are in play, and it left the corners broken. */
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* A bar of gold light travelling across the names, once. */
+@keyframes foil-sweep {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+
+@keyframes seal-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(1.5) rotate(-12deg);
+  }
+  70% {
+    transform: translate3d(0, 0, 0) scale(0.94) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hint-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+/* ---- Application ---------------------------------------------------------
+   Only inside no-preference. With motion reduced, none of these rules exist
+   and every element is simply itself.
+   ------------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .atmos-mandala {
+    animation: mandala-turn 240s linear infinite;
+  }
+
+  .atmos-glow {
+    animation: glow-breathe 18s ease-in-out infinite;
+  }
+  .atmos-glow-slow {
+    animation: glow-breathe 26s ease-in-out -9s infinite;
+  }
+
+  .enter {
+    animation: rise-in 900ms var(--enter-ease) both;
+  }
+
+  .enter-ink {
+    animation: ink-in 1100ms var(--enter-ease) both;
+  }
+
+  .enter-seal {
+    animation: seal-drop 760ms var(--enter-ease) both;
+  }
+
+  /* Staggered by hand rather than by index, so the order is readable here
+     and the hero needs no JavaScript to orchestrate itself. */
+  .d1 { animation-delay: 80ms; }
+  .d2 { animation-delay: 220ms; }
+  .d3 { animation-delay: 380ms; }
+  .d4 { animation-delay: 560ms; }
+  .d5 { animation-delay: 760ms; }
+  .d6 { animation-delay: 960ms; }
+  .d7 { animation-delay: 1180ms; }
+
+  .edge-t,
+  .edge-b {
+    animation: draw-x 640ms var(--enter-ease) both;
+  }
+  .edge-r,
+  .edge-l {
+    animation: draw-y 640ms var(--enter-ease) both;
+  }
+
+  /* Paints the text with a moving gold band. Defined only here: outside this
+     query the heading keeps its ordinary ink colour, so it can never end up
+     transparent with nothing travelling across it. */
+  .foil {
+    /* The base stops are an explicit colour, NOT currentColor: this element
+       sets `color: transparent` so the clipped background can show through,
+       and currentColor would resolve to that transparent value and erase the
+       text entirely once the gold band had swept past. */
+    background-image: linear-gradient(
+      100deg,
+      var(--ink) 0 38%,
+      var(--gold) 46%,
+      #ffeab8 50%,
+      var(--gold) 54%,
+      var(--ink) 62% 100%
+    );
+    background-size: 320% 100%;
+    /* Resting position is already outside the gradient, where it paints flat
+       ink — so even if the animation never runs the names are legible. */
+    background-position: -60% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: foil-sweep 2600ms ease-out 900ms both;
+  }
+
+  .scroll-hint {
+    animation: hint-bob 2.4s ease-in-out 2s infinite;
+  }
+
+  /* A card that lifts and tips very slightly toward the cursor. */
+  .lift {
+    transition:
+      transform 420ms var(--enter-ease),
+      filter 420ms var(--enter-ease);
+  }
+  .lift:hover {
+    transform: translateY(-6px) scale(1.025);
+    filter: drop-shadow(0 18px 28px rgb(43 26 18 / 0.22));
+  }
+}
+
+/* ---- Engraved frame ----
+   Four hairlines. Unanimated they are simply a border; under no-preference
+   each one scales in from the corner the previous finished at, so the frame
+   draws itself clockwise. */
+.edge {
+  position: absolute;
+  background-color: currentColor;
+}
+.edge-t {
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  transform-origin: left center;
+}
+.edge-r {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  transform-origin: center top;
+}
+.edge-b {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  transform-origin: right center;
+}
+.edge-l {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  transform-origin: center bottom;
+}
