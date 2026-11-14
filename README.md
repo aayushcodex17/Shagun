@@ -35,6 +35,21 @@ pnpm db:push                 # create the tables
 pnpm dev
 ```
 
+### Running against a local Postgres
+
+The database client picks its driver from `DATABASE_URL`: a Neon URL uses
+Neon's HTTP driver, anything else uses node-postgres. So you can develop
+offline against a local cluster:
+
+```bash
+initdb -D ./.pgdata -U postgres --auth=trust
+pg_ctl -D ./.pgdata -o "-p 55432 -c unix_socket_directories=''" -l pg.log start
+createdb -h 127.0.0.1 -p 55432 -U postgres shagun
+
+DATABASE_URL="postgres://postgres@127.0.0.1:55432/shagun" pnpm db:push
+DATABASE_URL="postgres://postgres@127.0.0.1:55432/shagun" pnpm dev
+```
+
 ### Environment
 
 | Variable | Required | What it does |
@@ -58,14 +73,36 @@ Preset amounts all end in `1`. That is deliberate: shagun is traditionally
 ₹101, ₹501, ₹2,101 — the extra rupee is the part that can't be divided or
 spent. If a guest types a round number, the form offers to add the one.
 
+## The dream list
+
+Rather than a registry of objects, the couple lists things they are saving
+toward — a trip, a table, a deposit — each with what it costs. A guest picks
+one while sending their shagun, or chooses "wherever it's needed most".
+
+Each dream's bar has **two segments, and they mean different things**:
+
+- the solid fill is money the couple has matched to their bank statement
+- the paler fill is reported by a guest but not yet verified
+
+**The headline percentage only ever counts the solid part.** A guest typing a
+UTR is a claim, not a receipt, and the bar must not pretend otherwise. A gift
+still sitting at `initiated` counts toward nothing at all.
+
+Over-funded dreams clamp at 100% and read "fully funded" rather than showing
+105%. Archiving a dream hides it from guests but keeps every gift's link to
+it, so no past gift is ever orphaned.
+
+Manage the list at `/admin/dreams`.
+
 ## Routes
 
 | Route | |
 | --- | --- |
-| `/` | The invitation. |
-| `/gift` | Envelope → amount → note → UPI handoff → UTR. |
+| `/` | The invitation, and what they're saving for. |
+| `/gift` | Envelope → amount + dream → note → UPI handoff → UTR. |
 | `/blessings` | Public wall. Amounts are never shown here. |
 | `/admin` | Private register, one password. Verify gifts, moderate the wall. |
+| `/admin/dreams` | The couple's dream list: add, edit, reorder, archive. |
 
 ## Privacy
 

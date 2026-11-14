@@ -20,6 +20,7 @@ import {
   type GiftTotals,
 } from "@/lib/gifts";
 import { formatRupees } from "@/lib/upi";
+import { listDreams } from "@/lib/wishlist";
 
 export const metadata: Metadata = {
   title: "Gift register",
@@ -110,12 +111,18 @@ async function AdminView({
   let gifts: Gift[];
   let totals: GiftTotals;
   let wall: Awaited<ReturnType<typeof listAllBlessings>>;
+  let dreamTitles = new Map<string, string>();
   try {
-    [gifts, totals, wall] = await Promise.all([
+    const [giftRows, totalRows, wallRows, dreams] = await Promise.all([
       listAllGifts(),
       giftTotals(),
       listAllBlessings(),
+      listDreams({ includeArchived: true }),
     ]);
+    gifts = giftRows;
+    totals = totalRows;
+    wall = wallRows;
+    dreamTitles = new Map(dreams.map((d) => [d.item.id, d.item.title]));
   } catch (error) {
     console.error("Failed to load the gift register", error);
     return (
@@ -137,6 +144,12 @@ async function AdminView({
           <p className="mt-1 text-sm text-ink-soft">{coupleNames()} · private</p>
         </div>
         <div className="flex items-center gap-3">
+          <Link
+            href="/admin/dreams"
+            className="text-xs text-ink-faint hover:text-ink"
+          >
+            Dream list
+          </Link>
           <Link href="/" className="text-xs text-ink-faint hover:text-ink">
             View site
           </Link>
@@ -169,12 +182,13 @@ async function AdminView({
         </p>
       ) : (
         <div className="mt-8 overflow-x-auto rounded-xl border border-gold-hairline">
-          <table className="w-full min-w-[46rem] text-left text-sm">
+          <table className="w-full min-w-[54rem] text-left text-sm">
             <thead className="bg-paper-sunk/70 text-[11px] tracking-wide text-ink-soft uppercase">
               <tr>
                 <th className="px-4 py-3 font-medium">Guest</th>
                 <th className="px-4 py-3 font-medium">Amount</th>
                 <th className="px-4 py-3 font-medium">Lifafa</th>
+                <th className="px-4 py-3 font-medium">Toward</th>
                 <th className="px-4 py-3 font-medium">Reference</th>
                 <th className="px-4 py-3 font-medium">UTR</th>
                 <th className="px-4 py-3 font-medium">Status</th>
@@ -200,6 +214,13 @@ async function AdminView({
                   </td>
                   <td className="px-4 py-3 text-ink-soft">
                     {envelopeById(gift.envelope).name}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-ink-soft">
+                    {gift.wishlistItemId ? (
+                      (dreamTitles.get(gift.wishlistItemId) ?? "—")
+                    ) : (
+                      <span className="text-ink-faint">wherever needed</span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-xs text-ink-soft tabular-nums">
                     {gift.ref}

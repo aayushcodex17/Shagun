@@ -12,6 +12,7 @@ import {
   presetAmounts,
 } from "@/lib/config";
 import { formatRupees } from "@/lib/upi";
+import type { DreamChoice } from "@/lib/wishlist";
 
 type Step = "envelope" | "amount" | "details" | "pay" | "done";
 
@@ -28,7 +29,7 @@ interface Handoff {
   qrDataUrl: string;
 }
 
-export function GiftFlow() {
+export function GiftFlow({ dreams }: { dreams: DreamChoice[] }) {
   const [step, setStep] = useState<Step>("envelope");
   const [design, setDesign] = useState<EnvelopeDesign>(envelopes[0]);
   const [amountPaise, setAmountPaise] = useState<number | null>(null);
@@ -42,6 +43,16 @@ export function GiftFlow() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showQr, setShowQr] = useState(false);
+  // null means "wherever it's needed most".
+  const [dreamId, setDreamId] = useState<string | null>(null);
+
+  const chosenDream = dreams.find((dream) => dream.id === dreamId) ?? null;
+  // What share of the whole dream this gift covers. Rounds up to 1% so a
+  // small gift never reads as contributing nothing.
+  const dreamShare =
+    chosenDream && amountPaise
+      ? Math.max(1, Math.round((amountPaise / chosenDream.targetPaise) * 100))
+      : null;
 
   const customValue = Number(customRupees);
   const customIsRound =
@@ -74,6 +85,7 @@ export function GiftFlow() {
           guestPhone,
           blessing,
           showName,
+          wishlistItemId: dreamId,
         }),
       });
       const data = await response.json();
@@ -133,6 +145,12 @@ export function GiftFlow() {
           {coupleNames()} will confirm it once it shows on their statement — and
           your blessing is on the wall.
         </p>
+        {chosenDream && (
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+            It goes toward{" "}
+            <span className="font-medium text-ink">{chosenDream.title}</span>.
+          </p>
+        )}
         <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/blessings"
@@ -249,6 +267,89 @@ export function GiftFlow() {
             can&apos;t be spent.
           </p>
 
+          {dreams.length > 0 && (
+            <fieldset className="mt-8">
+              <legend className="text-xs font-medium tracking-wide text-ink-soft uppercase">
+                Put it toward
+              </legend>
+
+              <div className="mt-3 space-y-2">
+                {dreams.map((dream) => {
+                  const selected = dreamId === dream.id;
+                  return (
+                    <label
+                      key={dream.id}
+                      className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 transition ${
+                        selected
+                          ? "border-maroon bg-maroon/5"
+                          : "border-gold-hairline bg-paper-raised hover:bg-paper-sunk"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="dream"
+                        className="sr-only"
+                        checked={selected}
+                        onChange={() => setDreamId(dream.id)}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 rounded-full border transition ${
+                          selected
+                            ? "border-[5px] border-maroon"
+                            : "border border-gold-hairline"
+                        }`}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                          <span className="text-sm font-medium text-ink">
+                            {dream.title}
+                          </span>
+                          <span className="text-[11px] text-ink-faint tabular-nums">
+                            {dream.funded ? "fully funded" : `${dream.percent}% there`}
+                          </span>
+                        </span>
+                        <span className="mt-1.5 block h-1.5 w-full overflow-hidden rounded-full bg-paper-sunk">
+                          <span
+                            className="block h-full rounded-full bg-mehndi"
+                            style={{ width: `${dream.percent}%` }}
+                          />
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+
+                <label
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 transition ${
+                    dreamId === null
+                      ? "border-maroon bg-maroon/5"
+                      : "border-gold-hairline bg-paper-raised hover:bg-paper-sunk"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="dream"
+                    className="sr-only"
+                    checked={dreamId === null}
+                    onChange={() => setDreamId(null)}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`h-3.5 w-3.5 shrink-0 rounded-full transition ${
+                      dreamId === null
+                        ? "border-[5px] border-maroon"
+                        : "border border-gold-hairline"
+                    }`}
+                  />
+                  <span className="text-sm text-ink">
+                    Wherever it&apos;s needed most
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+          )}
+
           <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {presetAmounts.map((rupees) => {
               const paise = rupees * 100;
@@ -312,10 +413,19 @@ export function GiftFlow() {
             )}
           </div>
 
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8 flex flex-col items-center">
             <div className="w-56">
               <Envelope design={design} amountPaise={amountPaise} />
             </div>
+            {chosenDream && dreamShare !== null && (
+              <p className="mt-4 max-w-xs text-center text-xs leading-relaxed text-ink-soft">
+                That covers{" "}
+                <span className="font-medium text-ink tabular-nums">
+                  {dreamShare}%
+                </span>{" "}
+                of {chosenDream.title}.
+              </p>
+            )}
           </div>
 
           <StepNav

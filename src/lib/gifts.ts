@@ -20,6 +20,8 @@ export interface CreateGiftInput {
   amountPaise: number;
   blessing?: string | null;
   showName: boolean;
+  /** Which dream this goes toward, or null for "wherever it's needed most". */
+  wishlistItemId?: string | null;
 }
 
 export async function createGift(input: CreateGiftInput): Promise<Gift> {
@@ -34,6 +36,7 @@ export async function createGift(input: CreateGiftInput): Promise<Gift> {
       amountPaise: input.amountPaise,
       blessing: input.blessing ?? null,
       showName: input.showName,
+      wishlistItemId: input.wishlistItemId ?? null,
     })
     .returning();
   return row;

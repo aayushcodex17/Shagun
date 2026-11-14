@@ -27,6 +27,31 @@ export const giftStatus = pgEnum("gift_status", [
   "rejected",
 ]);
 
+/**
+ * The couple's dream list: things they are saving toward. A guest can point
+ * their shagun at one of these, and the envelope then carries a share of
+ * something real rather than a bare number.
+ */
+export const wishlistItems = pgTable(
+  "wishlist_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    title: text("title").notNull(),
+    /** A line or two: what it is, why they want it. */
+    description: text("description"),
+    /** What the whole thing costs, in paise. */
+    targetPaise: integer("target_paise").notNull(),
+    /** Lower sorts first on the landing page. */
+    sortOrder: integer("sort_order").notNull().default(0),
+    /** Hidden from guests, but kept so existing gifts keep their link. */
+    archived: boolean("archived").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("wishlist_sort_idx").on(table.sortOrder)],
+);
+
 export const gifts = pgTable(
   "gifts",
   {
@@ -40,6 +65,17 @@ export const gifts = pgTable(
 
     envelope: text("envelope").notNull(),
     amountPaise: integer("amount_paise").notNull(),
+
+    /**
+     * Which dream this gift goes toward. Null means the guest chose "wherever
+     * it's needed most", so it counts to the overall total but no single item.
+     * Set null rather than cascade on delete: losing the earmark must never
+     * lose the gift.
+     */
+    wishlistItemId: uuid("wishlist_item_id").references(
+      () => wishlistItems.id,
+      { onDelete: "set null" },
+    ),
     blessing: text("blessing"),
 
     /** Guest's choice: show their name on the public wall, or stay anonymous. */
@@ -61,6 +97,7 @@ export const gifts = pgTable(
   (table) => [
     index("gifts_status_idx").on(table.status),
     index("gifts_created_at_idx").on(table.createdAt),
+    index("gifts_wishlist_idx").on(table.wishlistItemId),
   ],
 );
 
@@ -84,6 +121,8 @@ export const blessings = pgTable(
   (table) => [index("blessings_created_at_idx").on(table.createdAt)],
 );
 
+export type WishlistItem = typeof wishlistItems.$inferSelect;
+export type NewWishlistItem = typeof wishlistItems.$inferInsert;
 export type Gift = typeof gifts.$inferSelect;
 export type NewGift = typeof gifts.$inferInsert;
 export type Blessing = typeof blessings.$inferSelect;

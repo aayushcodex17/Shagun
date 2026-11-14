@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { DreamMeter } from "@/components/DreamMeter";
 import { Envelope } from "@/components/Envelope";
 import { CornerFlourish, Divider } from "@/components/Ornament";
 import { Petals } from "@/components/Petals";
@@ -10,6 +12,9 @@ import {
   weddingDateParts,
   weddingWeekday,
 } from "@/lib/config";
+import { isDatabaseConfigured } from "@/lib/db";
+import { formatRupees } from "@/lib/upi";
+import { listDreams, sumDreams, type DreamProgress } from "@/lib/wishlist";
 
 export default function HomePage() {
   const { day, month, year } = weddingDateParts();
@@ -99,6 +104,11 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ---- What they are saving for ---- */}
+        <Suspense fallback={null}>
+          <Dreams />
+        </Suspense>
+
         {/* ---- Envelope preview ---- */}
         <section className="mt-20">
           <h2 className="font-display text-center text-3xl font-light text-ink">
@@ -158,5 +168,61 @@ export default function HomePage() {
         </footer>
       </div>
     </main>
+  );
+}
+
+/**
+ * The couple's dream list. Renders nothing at all when there are no dreams,
+ * or when the database isn't reachable — an invitation should never show an
+ * empty shelf or an error.
+ */
+async function Dreams() {
+  if (!isDatabaseConfigured()) return null;
+
+  // The fetch is guarded, not the render: JSX built inside a try/catch gives a
+  // false sense of safety, because React renders it after the block exits.
+  let dreams: DreamProgress[];
+  try {
+    dreams = await listDreams();
+  } catch (error) {
+    console.error("Couldn't load the dream list", error);
+    return null;
+  }
+
+  if (dreams.length === 0) return null;
+
+  const totals = sumDreams(dreams);
+
+  return (
+    <section className="mt-20">
+      <h2 className="font-display text-center text-3xl font-light text-ink">
+        What we&apos;re saving for
+      </h2>
+      <Divider className="mx-auto mt-4 h-3.5 w-32 text-gold/70" />
+      <p className="mx-auto mt-5 max-w-md text-center text-sm leading-relaxed text-ink-soft">
+        Rather than a list of things, a few things we&apos;re putting money
+        aside for. Your shagun can go toward whichever you like.
+      </p>
+
+      <ul className="mt-10 space-y-7">
+        {dreams.map((dream) => (
+          <li
+            key={dream.item.id}
+            className="rounded-2xl border border-gold-hairline bg-paper-raised/70 px-5 py-6 sm:px-7"
+          >
+            <DreamMeter dream={dream} />
+          </li>
+        ))}
+      </ul>
+
+      {totals.targetPaise > 0 && (
+        <p className="mt-6 text-center text-xs text-ink-faint">
+          <span className="font-medium text-ink-soft tabular-nums">
+            {formatRupees(totals.confirmedPaise)}
+          </span>{" "}
+          raised of {formatRupees(totals.targetPaise)} altogether — thank you.
+        </p>
+      )}
+  </section>
   );
 }

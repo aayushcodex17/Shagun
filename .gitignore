@@ -41,3 +41,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# iCloud/Finder duplicate-on-conflict copies ("Envelope 2.tsx"), never intentional
+* [0-9].ts
+* [0-9].tsx

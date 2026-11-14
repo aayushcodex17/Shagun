@@ -2,6 +2,7 @@ import QRCode from "qrcode";
 import { envelopes, MAX_AMOUNT, MIN_AMOUNT, wedding } from "@/lib/config";
 import { createGift } from "@/lib/gifts";
 import { buildUpiLink, isValidVpa } from "@/lib/upi";
+import { dreamExists } from "@/lib/wishlist";
 
 const MAX_NAME = 60;
 const MAX_BLESSING = 500;
@@ -62,7 +63,19 @@ export async function POST(request: Request) {
 
   const showName = data.showName !== false;
 
+  // An earmark is optional — null means "wherever it's needed most". When one
+  // is given it has to be a real, unarchived dream, or the gift would point at
+  // nothing and quietly vanish from every total.
+  const wishlistItemId =
+    typeof data.wishlistItemId === "string" && data.wishlistItemId
+      ? data.wishlistItemId
+      : null;
+
   try {
+    if (wishlistItemId && !(await dreamExists(wishlistItemId))) {
+      return bad("That dream is no longer on the couple's list.");
+    }
+
     const gift = await createGift({
       guestName,
       guestPhone: phoneRaw || null,
@@ -70,6 +83,7 @@ export async function POST(request: Request) {
       amountPaise,
       blessing: blessingRaw || null,
       showName,
+      wishlistItemId,
     });
 
     const upiLink = buildUpiLink({
