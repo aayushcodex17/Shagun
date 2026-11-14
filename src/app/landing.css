@@ -254,3 +254,83 @@
   width: 1px;
   transform-origin: center bottom;
 }
+
+/* ---- Envelope opening ----
+   Hovering (or keyboard-focusing) a lifafa swings its flap back and slides
+   the card out. Driven by `.group` on whatever wraps the envelope, or by
+   `data-open` for the confirmation screen, so one set of rules serves both.
+
+   The flap turns about `transform-box: fill-box` — without it the origin is
+   the whole SVG viewport and the flap swings from the wrong axis. */
+.env-flap {
+  transform-box: fill-box;
+  transform-origin: top center;
+  transition: transform 620ms var(--enter-ease);
+}
+
+.env-card {
+  transition: transform 620ms var(--enter-ease);
+}
+
+.env-seal {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 320ms var(--enter-ease),
+    opacity 240ms linear;
+}
+
+.group:hover .env-flap,
+.group:focus-visible .env-flap,
+.group:focus-within .env-flap,
+[data-open] .env-flap {
+  transform: rotateX(-168deg);
+}
+
+.group:hover .env-card,
+.group:focus-visible .env-card,
+.group:focus-within .env-card,
+[data-open] .env-card {
+  transform: translateY(-118px);
+}
+
+/* The seal breaks as the flap lifts — it cannot still be holding it shut. */
+.group:hover .env-seal,
+.group:focus-visible .env-seal,
+.group:focus-within .env-seal,
+[data-open] .env-seal {
+  transform: scale(0.55);
+  opacity: 0;
+}
+
+/* Opening is meaningful, not decorative, so it still happens with motion
+   reduced — it simply happens at once rather than easing. */
+@media (prefers-reduced-motion: reduce) {
+  .env-flap,
+  .env-card,
+  .env-seal {
+    transition: none;
+  }
+}
+
+/* ---- Cursor tilt ----
+   The perspective sits on the wrapper and the rotation on the child, so the
+   envelope's own hover lift stays on a third element and the two transforms
+   never overwrite each other. */
+.env-tilt {
+  perspective: 900px;
+}
+
+.env-tilt-inner {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 260ms ease-out;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .env-tilt-inner {
+    transform: none;
+    transition: none;
+  }
+}

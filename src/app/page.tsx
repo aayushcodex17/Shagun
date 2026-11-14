@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment, Suspense } from "react";
 import { DreamMeter } from "@/components/DreamMeter";
 import { Envelope } from "@/components/Envelope";
+import { EnvelopeTilt } from "@/components/EnvelopeTilt";
 import { Divider } from "@/components/Ornament";
 import { Petals } from "@/components/Petals";
 import { Atmosphere } from "@/components/landing/Atmosphere";
@@ -43,12 +44,14 @@ export default function HomePage() {
             as="ul"
             itemAs="li"
             step={80}
-            itemClassName="group"
-            className="mt-12 grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-7"
+            itemClassName="group relative transition-[z-index] hover:z-20"
+            className="mt-24 grid grid-cols-2 gap-5 gap-y-10 sm:grid-cols-3 sm:gap-7 sm:gap-y-14"
           >
             {envelopes.map((design) => (
               <Fragment key={design.id}>
-                <Envelope design={design} className="lift" />
+                <EnvelopeTilt>
+                  <Envelope design={design} className="lift" />
+                </EnvelopeTilt>
                 <p className="mt-3.5 text-center text-xs font-medium tracking-wide text-ink">
                   {design.name}
                 </p>

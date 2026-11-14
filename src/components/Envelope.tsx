@@ -33,9 +33,10 @@ export function Envelope({
   return (
     <svg
       viewBox="0 0 350 250"
-      className={`w-full drop-shadow-lg ${className}`}
+      className={`w-full overflow-visible drop-shadow-lg ${className}`}
       role="img"
       aria-label={`${design.name} shagun envelope`}
+      data-open={open ? "" : undefined}
     >
       <defs>
         <linearGradient id={`body-${uid}`} x1="0" y1="0" x2="0.35" y2="1">
@@ -84,6 +85,24 @@ export function Envelope({
         <clipPath id={`round-${uid}`}>
           <rect x="0" y="0" width="350" height="250" rx="11" />
         </clipPath>
+
+        {/* The flap lives in the envelope when shut and above it when open,
+            so its clip is the union of both regions. */}
+        <clipPath id={`flap-clip-${uid}`}>
+          <rect x="0" y="0" width="350" height="250" rx="11" />
+          <rect x="-30" y="-210" width="410" height="212" />
+        </clipPath>
+
+        {/* The card is clipped to the headroom alone, so it is invisible
+            while it sits inside and appears only as it slides out. */}
+        <clipPath id={`card-clip-${uid}`}>
+          <rect x="-30" y="-210" width="410" height="211" />
+        </clipPath>
+
+        <linearGradient id={`card-${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fffdf6" />
+          <stop offset="100%" stopColor="#f6e9cf" />
+        </linearGradient>
       </defs>
 
       <g clipPath={`url(#round-${uid})`}>
@@ -142,24 +161,65 @@ export function Envelope({
           </text>
         )}
 
-        {/* The top flap. When open it is folded back on itself, so the
-            body of the envelope shows through. */}
-        <g filter={`url(#fold-${uid})`}>
+      </g>
+
+      {/* ---- The flap ----
+          Swings open about its own top edge. `transform-box: fill-box` makes
+          the origin the flap's own bounds rather than the whole SVG. */}
+      <g clipPath={`url(#flap-clip-${uid})`}>
+        <g className="env-flap" filter={`url(#fold-${uid})`}>
+          <path d="M0 0 L350 0 L175 143 Z" fill={`url(#flap-${uid})`} />
           <path
-            d={open ? "M0 0 L350 0 L175 42 Z" : "M0 0 L350 0 L175 143 Z"}
-            fill={`url(#flap-${uid})`}
-          />
-          <path
-            d={open ? "M0 0 L350 0 L175 42 Z" : "M0 0 L350 0 L175 143 Z"}
+            d="M0 0 L350 0 L175 143 Z"
             fill="none"
             stroke={design.crease}
             strokeWidth="0.9"
             opacity="0.35"
           />
         </g>
+      </g>
+
+      {/* ---- The card inside ----
+          Drawn after the flap so it reads as coming out over it, and clipped
+          to the headroom so it is hidden until it rises. */}
+      <g clipPath={`url(#card-clip-${uid})`}>
+        <g className="env-card">
+          <rect
+            x="38"
+            y="8"
+            width="274"
+            height="150"
+            rx="7"
+            fill={`url(#card-${uid})`}
+            stroke="#d9c08a"
+            strokeWidth="1"
+          />
+          <text
+            x="175"
+            y="62"
+            textAnchor="middle"
+            className="font-deva"
+            fontSize="24"
+            fill="#8a5f17"
+          >
+            {design.script}
+          </text>
+          <Motif
+            id={design.id}
+            stroke="#b4790f"
+            x={147}
+            y={74}
+            size={56}
+            opacity={0.5}
+            strokeWidth={1.1}
+          />
+        </g>
+      </g>
+
+      <g clipPath={`url(#round-${uid})`}>
 
         {/* Wax seal, pressed at the point of the flap. */}
-        <g transform={open ? "translate(0,-101)" : undefined}>
+        <g className="env-seal">
           <ellipse cx="175" cy="137" rx="20" ry="19" fill="#000" opacity="0.22" />
           <ellipse cx="175" cy="135" rx="19.5" ry="18.5" fill={`url(#seal-${uid})`} />
           <ellipse

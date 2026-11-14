@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Envelope } from "@/components/Envelope";
+import { EnvelopeTilt } from "@/components/EnvelopeTilt";
 import {
   type EnvelopeDesign,
   MAX_AMOUNT,
@@ -229,13 +230,15 @@ export function GiftFlow({ dreams }: { dreams: DreamChoice[] }) {
                     type="button"
                     onClick={() => setDesign(option)}
                     aria-pressed={selected}
-                    className={`w-full rounded-xl p-1.5 text-left transition focus-visible:ring-2 focus-visible:ring-maroon focus-visible:outline-none ${
+                    className={`group relative w-full rounded-xl p-1.5 text-left transition hover:z-20 focus-visible:ring-2 focus-visible:ring-maroon focus-visible:outline-none ${
                       selected
                         ? "bg-maroon/10 ring-2 ring-maroon"
                         : "ring-1 ring-transparent hover:bg-paper-sunk"
                     }`}
                   >
-                    <Envelope design={option} />
+                    <EnvelopeTilt>
+                      <Envelope design={option} />
+                    </EnvelopeTilt>
                     <p className="mt-2 text-xs font-medium text-ink">
                       {option.name}
                     </p>
