@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  loginAction,
   logoutAction,
   markPendingAction,
   markRejectedAction,
   markVerifiedAction,
   toggleBlessingAction,
 } from "@/app/admin/actions";
+import { AdminLogin } from "@/components/AdminLogin";
 import { isAdminAuthed, isAdminConfigured } from "@/lib/admin-auth";
 import { coupleNames, envelopeById } from "@/lib/config";
 import { isDatabaseConfigured } from "@/lib/db";
@@ -65,33 +65,12 @@ async function AdminView({
     const params = await searchParams;
     return (
       <Shell>
-        <h1 className="font-display text-2xl font-light">Gift register</h1>
-        <p className="mt-2 text-sm text-ink-soft">For {coupleNames()} only.</p>
-        <form action={loginAction} className="mt-7 space-y-4">
-          <input
-            type="password"
-            name="password"
-            required
-            autoComplete="current-password"
-            placeholder="Password"
-            aria-label="Admin password"
-            className="w-full rounded-lg border border-gold-hairline bg-paper-raised px-3 py-3 text-base outline-none focus:ring-2 focus:ring-maroon"
-          />
-          {params?.error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-maroon/10 px-3 py-2 text-xs text-maroon"
-            >
-              That password doesn&apos;t match.
-            </p>
-          )}
-          <button
-            type="submit"
-            className="w-full rounded-full bg-maroon-fill px-6 py-3 text-sm font-medium text-on-maroon transition hover:brightness-110"
-          >
-            Open the register
-          </button>
-        </form>
+        <AdminLogin
+          next="/admin"
+          heading="Gift register"
+          blurb={`For ${coupleNames()} only.`}
+          error={Boolean(params?.error)}
+        />
       </Shell>
     );
   }

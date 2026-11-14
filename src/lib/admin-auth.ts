@@ -114,3 +114,18 @@ export async function isAdminAuthed(): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Where to land after signing in.
+ *
+ * Only our own admin paths are allowed. Taking the submitted value as given
+ * would turn the login form into an open redirect, and "//evil.test" is a
+ * protocol-relative URL rather than a local path, so the leading-slash test
+ * alone is not enough.
+ */
+export function safeAdminNext(value: unknown): string {
+  const next = typeof value === "string" ? value : "";
+  if (next.startsWith("//")) return "/admin";
+  if (next !== "/admin" && !next.startsWith("/admin/")) return "/admin";
+  return next;
+}

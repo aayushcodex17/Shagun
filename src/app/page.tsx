@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { DreamMeter } from "@/components/DreamMeter";
 import { Envelope } from "@/components/Envelope";
 import { CornerFlourish, Divider } from "@/components/Ornament";
 import { Petals } from "@/components/Petals";
+import { Stagger } from "@/components/motion/Stagger";
 import {
   coupleNames,
   envelopes,
@@ -120,12 +121,18 @@ export default function HomePage() {
             Indian wedding. Pick whichever one suits your blessing.
           </p>
 
-          <ul className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3">
+          <Stagger
+            as="ul"
+            itemAs="li"
+            step={80}
+            itemClassName="group"
+            className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3"
+          >
             {envelopes.map((design) => (
-              <li key={design.id} className="group">
+              <Fragment key={design.id}>
                 <Envelope
                   design={design}
-                  className="transition-transform duration-300 group-hover:-translate-y-1"
+                  className="transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"
                 />
                 <p className="mt-3 text-center text-xs font-medium tracking-wide text-ink">
                   {design.name}
@@ -133,9 +140,9 @@ export default function HomePage() {
                 <p className="font-deva text-center text-[11px] text-ink-faint">
                   {design.script}
                 </p>
-              </li>
+              </Fragment>
             ))}
-          </ul>
+          </Stagger>
         </section>
 
         {/* ---- How it works ---- */}
@@ -165,9 +172,40 @@ export default function HomePage() {
           <p className="mt-4 text-xs text-ink-faint">
             Made with love for {coupleNames()} · {weddingDateLong()}
           </p>
+
+          {/* The couple's own door. Kept in the footer rather than beside the
+              guest buttons: it leads to a password, and a guest who taps it
+              has been sent somewhere they can't go. */}
+          <Link
+            href="/admin/dreams"
+            className="mt-7 inline-flex items-center gap-2 rounded-full border border-gold-hairline px-5 py-2.5 text-xs font-medium tracking-wide text-ink-soft transition hover:bg-paper-sunk hover:text-ink focus-visible:ring-2 focus-visible:ring-gold focus-visible:outline-none"
+          >
+            <Rings className="h-3.5 w-3.5 text-gold" />
+            Wedding couple
+          </Link>
+          <p className="mt-2 text-[11px] text-ink-faint">
+            Sign in to edit your dream list
+          </p>
         </footer>
       </div>
     </main>
+  );
+}
+
+/** Two interlocking bands, for the couple's own entrance. */
+function Rings({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 16"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="8" r="6" />
+      <circle cx="15" cy="8" r="6" />
+    </svg>
   );
 }
 
@@ -204,16 +242,17 @@ async function Dreams() {
         aside for. Your shagun can go toward whichever you like.
       </p>
 
-      <ul className="mt-10 space-y-7">
+      <Stagger
+        as="ul"
+        itemAs="li"
+        step={110}
+        itemClassName="rounded-2xl border border-gold-hairline bg-paper-raised/70 px-5 py-6 sm:px-7"
+        className="mt-10 space-y-7"
+      >
         {dreams.map((dream) => (
-          <li
-            key={dream.item.id}
-            className="rounded-2xl border border-gold-hairline bg-paper-raised/70 px-5 py-6 sm:px-7"
-          >
-            <DreamMeter dream={dream} />
-          </li>
+          <DreamMeter key={dream.item.id} dream={dream} />
         ))}
-      </ul>
+      </Stagger>
 
       {totals.targetPaise > 0 && (
         <p className="mt-6 text-center text-xs text-ink-faint">

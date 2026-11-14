@@ -7,6 +7,7 @@ import {
   moveDreamAction,
   updateDreamAction,
 } from "@/app/admin/dreams/actions";
+import { AdminLogin } from "@/components/AdminLogin";
 import { DreamForm } from "@/components/DreamForm";
 import { DreamMeter } from "@/components/DreamMeter";
 import { isAdminAuthed, isAdminConfigured } from "@/lib/admin-auth";
@@ -20,23 +21,43 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function DreamsPage() {
+export default function DreamsPage({ searchParams }: PageProps<"/admin/dreams">) {
   return (
     <Suspense fallback={<Shell>Opening the dream list…</Shell>}>
-      <DreamsView />
+      <DreamsView searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function DreamsView() {
-  if (!isAdminConfigured() || !(await isAdminAuthed())) {
+async function DreamsView({
+  searchParams,
+}: {
+  searchParams: PageProps<"/admin/dreams">["searchParams"];
+}) {
+  if (!isAdminConfigured()) {
     return (
       <Shell>
-        This page is for {coupleNames()}.{" "}
-        <Link href="/admin" className="text-maroon underline">
-          Unlock the register
-        </Link>{" "}
-        first.
+        This page is sealed until{" "}
+        <code className="rounded bg-paper-sunk px-1.5 py-0.5 text-xs">
+          ADMIN_PASSWORD
+        </code>{" "}
+        is set.
+      </Shell>
+    );
+  }
+
+  // Signing in here returns here, rather than dumping the couple on the
+  // register and making them navigate back.
+  if (!(await isAdminAuthed())) {
+    const params = await searchParams;
+    return (
+      <Shell>
+        <AdminLogin
+          next="/admin/dreams"
+          heading="Your dream list"
+          blurb={`For ${coupleNames()} — the page where you choose what your guests can give toward.`}
+          error={Boolean(params?.error)}
+        />
       </Shell>
     );
   }

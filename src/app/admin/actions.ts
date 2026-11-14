@@ -6,17 +6,20 @@ import {
   endSession,
   isAdminAuthed,
   passwordMatches,
+  safeAdminNext,
   startSession,
 } from "@/lib/admin-auth";
 import { setBlessingHidden, setGiftStatus } from "@/lib/gifts";
 
 export async function loginAction(formData: FormData) {
+  const next = safeAdminNext(formData.get("next"));
   const password = String(formData.get("password") ?? "");
+
   if (!passwordMatches(password)) {
-    redirect("/admin?error=1");
+    redirect(`${next}?error=1`);
   }
   await startSession();
-  redirect("/admin");
+  redirect(next);
 }
 
 export async function logoutAction() {
