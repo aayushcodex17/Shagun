@@ -1,5 +1,13 @@
 import type { EnvelopeId } from "@/lib/config";
 
+/**
+ * Trig results are rounded before they reach the DOM. Full-precision floats
+ * stringify differently between the server render and the client hydration
+ * (30.555136271329097 vs 30.55513627132909), which React reports as a
+ * hydration mismatch. Three decimals is far finer than a pixel at these sizes.
+ */
+const n = (value: number) => Math.round(value * 1000) / 1000;
+
 interface MotifProps {
   id: EnvelopeId;
   stroke: string;
@@ -35,14 +43,16 @@ export function Motif({ id, stroke, className }: MotifProps) {
             <g key={r}>
               {Array.from({ length: 12 }, (_, i) => {
                 const a = (i / 12) * Math.PI * 2 + ring * 0.26;
+                const cx = n(60 + Math.cos(a) * r);
+                const cy = n(60 + Math.sin(a) * r);
                 return (
                   <ellipse
                     key={i}
-                    cx={60 + Math.cos(a) * r}
-                    cy={60 + Math.sin(a) * r}
+                    cx={cx}
+                    cy={cy}
                     rx={8.5}
                     ry={5.5}
-                    transform={`rotate(${(a * 180) / Math.PI} ${60 + Math.cos(a) * r} ${60 + Math.sin(a) * r})`}
+                    transform={`rotate(${n((a * 180) / Math.PI)} ${cx} ${cy})`}
                   />
                 );
               })}
@@ -54,7 +64,7 @@ export function Motif({ id, stroke, className }: MotifProps) {
 
       {id === "kumkum" && (
         <g {...common}>
-          {/* A thali: outer rim, and a swastika-free lotus rosette inside. */}
+          {/* A thali: outer rim, and a lotus rosette inside. */}
           <circle cx="60" cy="60" r="40" />
           <circle cx="60" cy="60" r="33" strokeDasharray="2 5" />
           {Array.from({ length: 8 }, (_, i) => {
@@ -62,7 +72,7 @@ export function Motif({ id, stroke, className }: MotifProps) {
             return (
               <path
                 key={i}
-                d={`M60 60 Q ${60 + Math.cos(a - 0.3) * 26} ${60 + Math.sin(a - 0.3) * 26}, ${60 + Math.cos(a) * 30} ${60 + Math.sin(a) * 30} Q ${60 + Math.cos(a + 0.3) * 26} ${60 + Math.sin(a + 0.3) * 26}, 60 60`}
+                d={`M60 60 Q ${n(60 + Math.cos(a - 0.3) * 26)} ${n(60 + Math.sin(a - 0.3) * 26)}, ${n(60 + Math.cos(a) * 30)} ${n(60 + Math.sin(a) * 30)} Q ${n(60 + Math.cos(a + 0.3) * 26)} ${n(60 + Math.sin(a + 0.3) * 26)}, 60 60`}
               />
             );
           })}
@@ -79,8 +89,12 @@ export function Motif({ id, stroke, className }: MotifProps) {
             const spread = 6 + i * 2.6;
             return (
               <g key={i}>
-                <path d={`M60 ${y} Q ${60 - spread * 0.7} ${y - 4}, ${60 - spread} ${y - 9}`} />
-                <path d={`M60 ${y} Q ${60 + spread * 0.7} ${y - 4}, ${60 + spread} ${y - 9}`} />
+                <path
+                  d={`M60 ${y} Q ${n(60 - spread * 0.7)} ${y - 4}, ${n(60 - spread)} ${y - 9}`}
+                />
+                <path
+                  d={`M60 ${y} Q ${n(60 + spread * 0.7)} ${y - 4}, ${n(60 + spread)} ${y - 9}`}
+                />
               </g>
             );
           })}
@@ -112,7 +126,7 @@ export function Motif({ id, stroke, className }: MotifProps) {
                 return (
                   <path
                     key={i}
-                    d={`M${60 + Math.cos(a) * (r - 9)} ${60 + Math.sin(a) * (r - 9)} L${60 + Math.cos(a) * r} ${60 + Math.sin(a) * r}`}
+                    d={`M${n(60 + Math.cos(a) * (r - 9))} ${n(60 + Math.sin(a) * (r - 9))} L${n(60 + Math.cos(a) * r)} ${n(60 + Math.sin(a) * r)}`}
                   />
                 );
               })}
