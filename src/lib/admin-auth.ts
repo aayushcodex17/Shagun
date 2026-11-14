@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 /**
  * One shared password for the couple — there is exactly one wedding and at
@@ -91,6 +92,11 @@ export async function endSession(): Promise<void> {
 
 export async function isAdminAuthed(): Promise<boolean> {
   if (!isAdminConfigured()) return false;
+
+  // Expiry is compared against the wall clock, which Cache Components treats
+  // as unstable input. Without this the /admin shell tries to prerender with a
+  // frozen "now" and Next raises `blocking-prerender-current-time`.
+  await connection();
 
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
