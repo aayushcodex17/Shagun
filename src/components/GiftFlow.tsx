@@ -186,7 +186,7 @@ export function GiftFlow({ dreams }: { dreams: DreamChoice[] }) {
                     state === "now"
                       ? "border-maroon bg-maroon-fill text-on-maroon"
                       : state === "done"
-                        ? "border-gold bg-paper-sunk text-gold"
+                        ? "border-gold bg-paper-sunk text-gold-ink"
                         : "border-gold-hairline text-ink-faint"
                   }`}
                 >

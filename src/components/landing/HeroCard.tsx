@@ -72,7 +72,7 @@ export function HeroCard() {
               motion is off rather than risking transparent text. */}
           <h1 className="enter-ink d4 font-display mt-5 text-6xl leading-[0.98] font-light text-ink sm:text-8xl">
             <span className="foil">{wedding.groom}</span>
-            <span className="mx-3 align-middle font-display text-4xl text-marigold italic sm:mx-5 sm:text-5xl">
+            <span className="mx-3 align-middle font-display text-4xl text-marigold-ink italic sm:mx-5 sm:text-5xl">
               &amp;
             </span>
             <span className="foil">{wedding.bride}</span>

@@ -13,7 +13,11 @@
   --paper-sunk: #faf0dd;
   --ink: #2b1a12;
   --ink-soft: #6b5544;
-  --ink-faint: #9a8470;
+  /* 4.90:1 on paper, 4.51:1 on the sunk panel. The previous #9a8470 was
+     3.42:1, which fails WCAG AA for the 10–11px captions it is used on.
+     Solved against the tinted panels too (maroon/10, marigold/20), not
+     just the paper, since that is where the small text actually sits. */
+  --ink-faint: #746455;
   --maroon: #86141b;
   /* `maroon` is an accent for TEXT and flips light in dark mode, so solid
      buttons need their own pair that stays dark-on-light in both. */
@@ -21,6 +25,10 @@
   --on-maroon: #fffaf0;
   --marigold: #e8820c;
   --gold: #b07d16;
+  /* `gold` and `marigold` are tuned for ornament, where contrast rules do
+     not apply. These darker pairs are for the few places they carry TEXT. */
+  --gold-ink: #866011;
+  --marigold-ink: #ce740b;
   --gold-hairline: #e3cc96;
   --mehndi: #4f6b2a;
 }
@@ -38,6 +46,9 @@
     --on-maroon: #ffecea;
     --marigold: #f5a93d;
     --gold: #e0bc68;
+    /* Dark mode already clears AA on both, so they need no darker twin. */
+    --gold-ink: #e0bc68;
+    --marigold-ink: #f5a93d;
     --gold-hairline: #4a3426;
     --mehndi: #a3bd74;
   }
@@ -55,12 +66,23 @@
   --color-on-maroon: var(--on-maroon);
   --color-marigold: var(--marigold);
   --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-marigold-ink: var(--marigold-ink);
   --color-gold-hairline: var(--gold-hairline);
   --color-mehndi: var(--mehndi);
 
   --font-display: var(--font-display);
   --font-sans: var(--font-body);
   --font-deva: var(--font-deva);
+}
+
+/* Tailwind's Preflight resets button cursors to `default`, so every control
+   on the site was failing to signal that it was clickable. Anchors already
+   get a pointer; disabled controls keep theirs, which is the honest signal
+   that pressing does nothing. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
 }
 
 body {

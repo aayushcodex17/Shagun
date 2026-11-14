@@ -94,7 +94,7 @@ async function Wall() {
               <>
                 <span aria-hidden="true">·</span>
                 <span
-                  className="rounded-full bg-marigold/20 px-2 py-0.5 text-[10px] tracking-wide text-gold uppercase"
+                  className="rounded-full bg-marigold/20 px-2 py-0.5 text-[10px] tracking-wide text-gold-ink uppercase"
                   title="Sent shagun as well"
                 >
                   with shagun

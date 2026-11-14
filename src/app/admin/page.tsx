@@ -365,7 +365,7 @@ function Stat({
 function StatusPill({ status }: { status: Gift["status"] }) {
   const styles: Record<Gift["status"], string> = {
     initiated: "bg-paper-sunk text-ink-faint",
-    reported: "bg-marigold/20 text-gold",
+    reported: "bg-marigold/20 text-gold-ink",
     verified: "bg-mehndi/20 text-mehndi",
     rejected: "bg-maroon/15 text-maroon",
   };

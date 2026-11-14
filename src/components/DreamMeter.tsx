@@ -68,7 +68,21 @@ export function DreamMeter({
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
         <p className="text-ink-faint">
           {dream.funded ? (
-            <span className="font-medium text-mehndi">Fully funded 🎉</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-mehndi">
+              <svg
+                viewBox="0 0 14 14"
+                className="h-3.5 w-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 7.5 L5.5 11 L12 3.5" />
+              </svg>
+              Fully funded
+            </span>
           ) : (
             <>
               <AnimatedPercent
