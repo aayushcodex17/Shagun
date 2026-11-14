@@ -12,6 +12,12 @@ interface MotifProps {
   id: EnvelopeId;
   stroke: string;
   className?: string;
+  /** Set when nesting inside another SVG, which needs explicit placement. */
+  x?: number;
+  y?: number;
+  size?: number;
+  opacity?: number;
+  strokeWidth?: number;
 }
 
 /**
@@ -19,10 +25,19 @@ interface MotifProps {
  * than fills so a single `stroke` colour works on both the pale Mandala face
  * and the near-black Kumkum one.
  */
-export function Motif({ id, stroke, className }: MotifProps) {
+export function Motif({
+  id,
+  stroke,
+  className,
+  x,
+  y,
+  size,
+  opacity,
+  strokeWidth = 1.4,
+}: MotifProps) {
   const common = {
     stroke,
-    strokeWidth: 1.4,
+    strokeWidth,
     fill: "none",
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
@@ -33,6 +48,11 @@ export function Motif({ id, stroke, className }: MotifProps) {
     <svg
       viewBox="0 0 120 120"
       className={className}
+      x={x}
+      y={y}
+      width={size}
+      height={size}
+      opacity={opacity}
       aria-hidden="true"
       role="presentation"
     >

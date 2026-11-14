@@ -6,88 +6,203 @@ interface EnvelopeProps {
   design: EnvelopeDesign;
   /** Shown on the envelope face when set, in paise. */
   amountPaise?: number | null;
-  /** Written in the "to" line, as on a real lifafa. */
+  /** Written in the "from" line, as on a real lifafa. */
   toLine?: string;
-  /** Larger presentation for the confirmation screen. */
-  size?: "sm" | "md" | "lg";
+  /** Lifts the top flap open, for the confirmation screen. */
+  open?: boolean;
   className?: string;
 }
 
-const sizes = {
-  sm: "aspect-[7/5] text-xs",
-  md: "aspect-[7/5] text-sm",
-  lg: "aspect-[7/5] text-base",
-} as const;
-
+/**
+ * A lifafa seen from the back: four flaps folded in to meet under a wax seal.
+ * Drawn as SVG rather than divs so the folds, creases and seal can carry real
+ * gradients and shadow — a flat rectangle never reads as an envelope.
+ *
+ * The coordinate space is 350x250, the proportions of a standard money
+ * envelope.
+ */
 export function Envelope({
   design,
   amountPaise,
   toLine,
-  size = "md",
+  open = false,
   className = "",
 }: EnvelopeProps) {
+  const uid = design.id;
+
   return (
-    <div
-      className={`relative w-full overflow-hidden rounded-xl bg-gradient-to-br shadow-lg ring-1 ring-black/10 ${design.face} ${sizes[size]} ${className}`}
+    <svg
+      viewBox="0 0 350 250"
+      className={`w-full drop-shadow-lg ${className}`}
+      role="img"
+      aria-label={`${design.name} shagun envelope`}
     >
-      {/* The flap, folded down across the top third. */}
-      <div
-        className="absolute inset-x-0 top-0 h-1/2 opacity-30"
-        style={{
-          background:
-            "linear-gradient(170deg, rgba(255,255,255,0.55) 0%, transparent 72%)",
-          clipPath: "polygon(0 0, 100% 0, 50% 100%)",
-        }}
-      />
-      <div
-        className="absolute inset-x-0 top-0 h-1/2"
-        style={{
-          clipPath: "polygon(0 0, 100% 0, 50% 100%)",
-          borderBottom: `1px solid ${design.seal}44`,
-        }}
-      />
+      <defs>
+        <linearGradient id={`body-${uid}`} x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0%" stopColor={design.body[0]} />
+          <stop offset="100%" stopColor={design.body[1]} />
+        </linearGradient>
 
-      {/* Motif, bled off the lower-right corner. */}
-      <Motif
-        id={design.id}
-        stroke={design.seal}
-        className="absolute -right-5 -bottom-6 h-28 w-28 opacity-45"
-      />
+        <linearGradient id={`flap-${uid}`} x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stopColor={design.flap[0]} />
+          <stop offset="100%" stopColor={design.flap[1]} />
+        </linearGradient>
 
-      {/* Wax seal where the flap meets the body. */}
-      <div
-        className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full shadow-sm"
-        style={{ backgroundColor: design.seal }}
-      >
-        <span
-          className="font-deva text-[13px] leading-none"
-          style={{ color: design.sealInk }}
-        >
-          शु
-        </span>
-      </div>
+        {/* Wax: lit from the upper left, with a darker rim. */}
+        <radialGradient id={`seal-${uid}`} cx="0.36" cy="0.32" r="0.78">
+          <stop offset="0%" stopColor={design.seal} stopOpacity="1" />
+          <stop offset="62%" stopColor={design.seal} />
+          <stop offset="100%" stopColor="#000" stopOpacity="0.42" />
+        </radialGradient>
 
-      <div className={`absolute inset-0 flex flex-col justify-between p-3 ${design.ink}`}>
-        <div className="flex items-start justify-between gap-2">
-          <span className="font-deva text-[11px] opacity-80">{design.script}</span>
-          <span className="text-[10px] font-medium tracking-[0.18em] uppercase opacity-70">
-            Shagun
-          </span>
-        </div>
+        {/* Depth at the edges, so the envelope doesn't read as flat colour. */}
+        <radialGradient id={`vignette-${uid}`} cx="0.5" cy="0.45" r="0.78">
+          <stop offset="55%" stopColor="#000" stopOpacity="0" />
+          <stop offset="100%" stopColor="#000" stopOpacity="0.28" />
+        </radialGradient>
 
-        <div className="space-y-0.5">
-          {toLine && (
-            <p className="truncate text-[10px] tracking-wide opacity-75">
-              from {toLine}
-            </p>
-          )}
-          {amountPaise != null && amountPaise > 0 && (
-            <p className="font-display text-xl leading-none font-semibold tabular-nums">
-              {formatRupees(amountPaise)}
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
+        <filter id={`grain-${uid}`} x="0" y="0" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.9"
+            numOctaves="4"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+
+        <filter id={`fold-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow
+            dx="0"
+            dy="2.5"
+            stdDeviation="3"
+            floodColor="#000"
+            floodOpacity="0.32"
+          />
+        </filter>
+
+        <clipPath id={`round-${uid}`}>
+          <rect x="0" y="0" width="350" height="250" rx="11" />
+        </clipPath>
+      </defs>
+
+      <g clipPath={`url(#round-${uid})`}>
+        {/* Body */}
+        <rect width="350" height="250" fill={`url(#body-${uid})`} />
+
+        {/* Side and bottom flaps, folded in to the centre. */}
+        <path d="M0 0 L0 250 L175 125 Z" fill={design.fold} opacity="0.55" />
+        <path d="M350 0 L350 250 L175 125 Z" fill={design.fold} opacity="0.4" />
+        <path d="M0 250 L350 250 L175 125 Z" fill={design.fold} opacity="0.2" />
+
+        {/* Hairline creases catching the light. */}
+        <g stroke={design.crease} strokeWidth="0.8" opacity="0.3" fill="none">
+          <path d="M0 0 L175 125" />
+          <path d="M350 0 L175 125" />
+          <path d="M0 250 L175 125" />
+          <path d="M350 250 L175 125" />
+        </g>
+
+        {/* Motif, embossed into the lower right. */}
+        <Motif
+          id={design.id}
+          stroke={design.motif}
+          x={236}
+          y={128}
+          size={108}
+          opacity={0.5}
+          strokeWidth={1.2}
+        />
+
+        {/* Writing on the envelope. A real lifafa carries ornament, not
+            labels — the design's name is captioned beneath it instead. */}
+        {toLine && (
+          <text
+            x="22"
+            y="203"
+            className="font-sans"
+            fontSize="10.5"
+            letterSpacing="0.4"
+            fill={design.inkSoft}
+          >
+            from {toLine}
+          </text>
+        )}
+
+        {amountPaise != null && amountPaise > 0 && (
+          <text
+            x="22"
+            y="231"
+            className="font-display"
+            fontSize="30"
+            fontWeight="600"
+            fill={design.ink}
+          >
+            {formatRupees(amountPaise)}
+          </text>
+        )}
+
+        {/* The top flap. When open it is folded back on itself, so the
+            body of the envelope shows through. */}
+        <g filter={`url(#fold-${uid})`}>
+          <path
+            d={open ? "M0 0 L350 0 L175 42 Z" : "M0 0 L350 0 L175 143 Z"}
+            fill={`url(#flap-${uid})`}
+          />
+          <path
+            d={open ? "M0 0 L350 0 L175 42 Z" : "M0 0 L350 0 L175 143 Z"}
+            fill="none"
+            stroke={design.crease}
+            strokeWidth="0.9"
+            opacity="0.35"
+          />
+        </g>
+
+        {/* Wax seal, pressed at the point of the flap. */}
+        <g transform={open ? "translate(0,-101)" : undefined}>
+          <ellipse cx="175" cy="137" rx="20" ry="19" fill="#000" opacity="0.22" />
+          <ellipse cx="175" cy="135" rx="19.5" ry="18.5" fill={`url(#seal-${uid})`} />
+          <ellipse
+            cx="175"
+            cy="135"
+            rx="19.5"
+            ry="18.5"
+            fill="none"
+            stroke="#000"
+            strokeOpacity="0.2"
+            strokeWidth="1"
+          />
+          <text
+            x="175"
+            y="141"
+            textAnchor="middle"
+            className="font-deva"
+            fontSize="16"
+            fill={design.sealInk}
+          >
+            शु
+          </text>
+        </g>
+
+        {/* Paper grain and edge shading, over everything. */}
+        <rect
+          width="350"
+          height="250"
+          filter={`url(#grain-${uid})`}
+          opacity="0.11"
+          style={{ mixBlendMode: "multiply" }}
+        />
+        <rect width="350" height="250" fill={`url(#vignette-${uid})`} />
+        <rect
+          width="350"
+          height="250"
+          rx="11"
+          fill="none"
+          stroke="#000"
+          strokeOpacity="0.16"
+          strokeWidth="1"
+        />
+      </g>
+    </svg>
   );
 }

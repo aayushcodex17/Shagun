@@ -11,18 +11,26 @@ export interface EnvelopeDesign {
   id: EnvelopeId;
   /** Shown to the guest. */
   name: string;
-  /** The Devanagari/regional name, shown as a subtitle. */
+  /** The Devanagari name, shown as a subtitle. */
   script: string;
   /** What the motif means — a line of context for the guest. */
   note: string;
-  /** Tailwind gradient classes for the envelope face. */
-  face: string;
-  /** Ink colour used for text sitting on the face. */
-  ink: string;
-  /** Accent used for the seal and motif strokes. */
+  /** Body gradient, [top, bottom]. */
+  body: [string, string];
+  /** The sealed top flap, [top, bottom]. Slightly lifted off the body. */
+  flap: [string, string];
+  /** The side and bottom flaps — a touch darker, so the folds read. */
+  fold: string;
+  /** Hairline along each fold. */
+  crease: string;
+  /** Wax seal, and the glyph stamped into it. */
   seal: string;
-  /** Ink for the glyph stamped on the seal. Paired with `seal` for contrast. */
   sealInk: string;
+  /** Text written on the envelope. */
+  ink: string;
+  inkSoft: string;
+  /** Motif stroke. */
+  motif: string;
 }
 
 export const envelopes: EnvelopeDesign[] = [
@@ -31,50 +39,75 @@ export const envelopes: EnvelopeDesign[] = [
     name: "Marigold",
     script: "गेंदा",
     note: "Strung across every doorway for good fortune.",
-    face: "from-amber-400 via-orange-500 to-orange-600",
-    ink: "text-orange-950",
-    seal: "#7c2d12",
-    sealInk: "#fff7ed",
+    body: ["#F0A227", "#DC6410"],
+    flap: ["#FFBE42", "#EE8A1B"],
+    fold: "#C9560C",
+    crease: "#FFD98A",
+    seal: "#6E2608",
+    sealInk: "#FFE3B8",
+    ink: "#4A1B04",
+    inkSoft: "#7A3508",
+    motif: "#A94409",
   },
   {
     id: "kumkum",
     name: "Kumkum",
     script: "कुमकुम",
     note: "The deep red of vermilion and new beginnings.",
-    face: "from-rose-700 via-red-700 to-red-900",
-    ink: "text-rose-50",
-    seal: "#fcd34d",
-    sealInk: "#7f1d1d",
+    body: ["#A1101A", "#5F0710"],
+    flap: ["#BD1823", "#860D16"],
+    fold: "#700A12",
+    crease: "#E8A24C",
+    seal: "#EFBE4E",
+    sealInk: "#5F0710",
+    ink: "#FFE6D2",
+    inkSoft: "#F0B98E",
+    motif: "#E8A24C",
   },
   {
     id: "mor",
     name: "Peacock",
     script: "मोर",
     note: "Krishna's bird — devotion, rain, and dance.",
-    face: "from-teal-600 via-emerald-700 to-cyan-800",
-    ink: "text-emerald-50",
-    seal: "#fcd34d",
-    sealInk: "#064e3b",
+    body: ["#0F7A6C", "#07424C"],
+    flap: ["#149184", "#0A5A60"],
+    fold: "#0A4F55",
+    crease: "#6FCDB8",
+    seal: "#EFBE4E",
+    sealInk: "#07424C",
+    ink: "#E4F5EE",
+    inkSoft: "#9BD6C6",
+    motif: "#7FD4C1",
   },
   {
     id: "ambi",
     name: "Paisley",
     script: "अम्बी",
     note: "The mango bud, woven into every wedding silk.",
-    face: "from-fuchsia-600 via-pink-600 to-rose-700",
-    ink: "text-pink-50",
-    seal: "#fde68a",
-    sealInk: "#831843",
+    body: ["#BC1468", "#7E0C44"],
+    flap: ["#D61E78", "#99104F"],
+    fold: "#8A1049",
+    crease: "#F7A8C8",
+    seal: "#FADFA0",
+    sealInk: "#7E0C44",
+    ink: "#FFE2EF",
+    inkSoft: "#F3A6C6",
+    motif: "#F7A8C8",
   },
   {
     id: "mandala",
     name: "Mandala",
     script: "मंडल",
     note: "Quiet gold on ivory, drawn at the threshold.",
-    face: "from-amber-50 via-yellow-100 to-amber-200",
-    ink: "text-amber-900",
-    seal: "#b45309",
-    sealInk: "#fffbeb",
+    body: ["#F6E8C6", "#E3CB95",],
+    flap: ["#FDF5E3", "#EEDFB0"],
+    fold: "#DCC185",
+    crease: "#FFFBEF",
+    seal: "#9E5F0A",
+    sealInk: "#FFF4DF",
+    ink: "#58370A",
+    inkSoft: "#8A5F17",
+    motif: "#B4790F",
   },
 ];
 
@@ -114,6 +147,24 @@ export const wedding = {
 
 export function coupleNames(): string {
   return `${wedding.groom} & ${wedding.bride}`;
+}
+
+export function weddingWeekday(): string {
+  return new Date(`${wedding.date}T00:00:00Z`).toLocaleDateString("en-IN", {
+    weekday: "long",
+    timeZone: "UTC",
+  });
+}
+
+export function weddingDateParts(): { day: string; month: string; year: string } {
+  const date = new Date(`${wedding.date}T00:00:00Z`);
+  const part = (option: Intl.DateTimeFormatOptions) =>
+    date.toLocaleDateString("en-IN", { ...option, timeZone: "UTC" });
+  return {
+    day: part({ day: "numeric" }),
+    month: part({ month: "long" }),
+    year: part({ year: "numeric" }),
+  };
 }
 
 export function weddingDateLong(): string {
