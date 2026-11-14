@@ -1,0 +1,52 @@
+/* ---- Motion --------------------------------------------------------------
+   The shared half of src/components/motion/*. Imported by globals.css.
+
+   Two rules hold everywhere here: only `opacity` and `transform` are animated,
+   so nothing in this file can shift the page; and every hidden state has a
+   plainly visible counterpart under prefers-reduced-motion. No keyframes are
+   needed yet — a reveal is a transition between two states, which is cheaper
+   and takes a per-item delay without a second class. `petal-drift` and
+   `seal-press` live in globals.css and are not restated.
+   ------------------------------------------------------------------------ */
+
+:root {
+  /* Short enough to feel like settling paper rather than a slide-in. */
+  --reveal-rise: 12px;
+  --reveal-duration: 560ms;
+  /* Off almost at once, then a long unhurried landing. */
+  --reveal-ease: cubic-bezier(0.22, 0.61, 0.21, 1);
+}
+
+.reveal {
+  transition:
+    opacity var(--reveal-duration) var(--reveal-ease),
+    transform var(--reveal-duration) var(--reveal-ease);
+}
+
+/* The hidden state is only applied where something can undo it. With
+   JavaScript off, in print, or in a browser that doesn't know the `scripting`
+   feature, a reveal is just content sitting on the page — which is the right
+   failure for an invitation. */
+@media (scripting: enabled) {
+  .reveal:not(.reveal-in) {
+    opacity: 0;
+    transform: translateY(var(--reveal-rise));
+  }
+}
+
+.reveal-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Non-negotiable: motion off leaves every reveal fully visible, in place, and
+   with no transition to wait out. Last in the file and at matching
+   specificity, so it wins over the state above it. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal:not(.reveal-in) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

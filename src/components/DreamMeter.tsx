@@ -1,3 +1,4 @@
+import { AnimatedPercent, AnimatedRupees } from "@/components/AnimatedAmount";
 import type { DreamProgress } from "@/lib/wishlist";
 import { formatRupees } from "@/lib/upi";
 
@@ -31,9 +32,10 @@ export function DreamMeter({
           {item.title}
         </h3>
         <p className="text-xs text-ink-faint tabular-nums">
-          <span className="font-medium text-ink-soft">
-            {formatRupees(confirmedPaise)}
-          </span>{" "}
+          <AnimatedRupees
+            paise={confirmedPaise}
+            className="font-medium text-ink-soft"
+          />{" "}
           of {formatRupees(item.targetPaise)}
         </p>
       </div>
@@ -58,7 +60,7 @@ export function DreamMeter({
           style={{ width: `${percentWithPromised}%` }}
         />
         <div
-          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-mehndi to-mehndi/80 transition-[width] duration-700 ease-out"
+          className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-mehndi to-mehndi/80 transition-[width] duration-700 ease-out motion-reduce:transition-none"
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -69,9 +71,10 @@ export function DreamMeter({
             <span className="font-medium text-mehndi">Fully funded 🎉</span>
           ) : (
             <>
-              <span className="font-medium text-ink-soft tabular-nums">
-                {percent}%
-              </span>{" "}
+              <AnimatedPercent
+                value={percent}
+                className="font-medium text-ink-soft"
+              />{" "}
               there
               {dream.contributors > 0 && (
                 <>
