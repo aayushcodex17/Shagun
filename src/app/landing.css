@@ -385,3 +385,41 @@
     transition: none;
   }
 }
+
+/* ---- Carved stone ----
+   The jambs that continue the arch down the sides of the invitation. The
+   lattice is two crossed repeating gradients rather than an image, so it
+   stays crisp at any width and costs nothing to load. */
+.stone {
+  background-image: linear-gradient(
+    90deg,
+    #f7ead0 0%,
+    #e9d4ab 46%,
+    #d8c091 78%,
+    #cdb083 100%
+  );
+}
+
+.stone-right {
+  background-image: linear-gradient(
+    270deg,
+    #f7ead0 0%,
+    #e9d4ab 46%,
+    #d8c091 78%,
+    #cdb083 100%
+  );
+}
+
+.jali-tex {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgb(169 135 90 / 0.3) 0 1px,
+      transparent 1px 15px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgb(169 135 90 / 0.3) 0 1px,
+      transparent 1px 15px
+    );
+}

@@ -1,0 +1,70 @@
+import { cuspedArch } from "@/components/landing/arch-path";
+
+const W = 1000;
+const H = 132;
+const RAIL = 15;
+const BAYS = 14;
+
+/**
+ * The jali balustrade that closes the invitation off at the bottom — the
+ * pierced stone screen that runs along the front of every jharokha.
+ *
+ * Each bay is a small cusped arch cut out of the stone, with lattice showing
+ * through, so the background reads behind it rather than the band sitting on
+ * top as a solid strip.
+ */
+export function JaliBand({ className = "" }: { className?: string }) {
+  const bayW = W / BAYS;
+  const bays = Array.from({ length: BAYS }, (_, i) =>
+    cuspedArch({
+      width: bayW * 0.66,
+      height: H - RAIL * 2 - 14,
+      springY: H - RAIL,
+      lobes: 4,
+      bulge: 0.5,
+      ogee: 0.22,
+      offsetX: i * bayW + bayW * 0.17,
+    }),
+  )
+    .map((d) => `${d} Z`)
+    .join(" ");
+
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className={`w-full ${className}`}
+      aria-hidden="true"
+      preserveAspectRatio="xMidYMin meet"
+    >
+      <defs>
+        <linearGradient id="jali-stone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f2e1c2" />
+          <stop offset="100%" stopColor="#cdb083" />
+        </linearGradient>
+        <pattern id="jali-mesh" width="14" height="14" patternUnits="userSpaceOnUse">
+          <path d="M7 0 L14 7 L7 14 L0 7 Z" fill="none" stroke="#b2905e" strokeWidth="0.9" opacity="0.5" />
+        </pattern>
+      </defs>
+
+      {/* Lattice behind the bays, visible only through the cut-outs. */}
+      <rect x="0" y={RAIL} width={W} height={H - RAIL * 2} fill="url(#jali-mesh)" />
+
+      {/* Stone band with the bays punched out. */}
+      <path
+        d={`M0 0 H${W} V${H} H0 Z ${bays}`}
+        fillRule="evenodd"
+        fill="url(#jali-stone)"
+      />
+
+      <g stroke="#a9875a" strokeWidth="1.4" fill="none" opacity="0.75">
+        <path d={bays} />
+      </g>
+
+      {/* Rails top and bottom. */}
+      <rect x="0" y="0" width={W} height={RAIL} fill="#e4cea4" />
+      <rect x="0" y="0" width={W} height="3" fill="#fff6e4" opacity="0.8" />
+      <rect x="0" y={H - RAIL} width={W} height={RAIL} fill="#dcc294" />
+      <rect x="0" y={H - 3} width={W} height="3" fill="#a9875a" opacity="0.6" />
+    </svg>
+  );
+}

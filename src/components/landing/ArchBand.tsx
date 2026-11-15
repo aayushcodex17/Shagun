@@ -1,0 +1,112 @@
+import { cuspedArch } from "@/components/landing/arch-path";
+import { Skyline, SKYLINE_H } from "@/components/landing/Skyline";
+
+const W = 1000;
+const H = 700;
+const SPRING = H;
+/** Tip lands at H - ARCH_H * (1 + ogee); keep that comfortably above 0. */
+const ARCH_H = 545;
+/** Scales the 600-unit skyline to the width of the opening. */
+const SKY_SCALE = (1000 - 168 * 2) / 600;
+const JAMB = 168;
+
+/**
+ * The carved arch that crowns the invitation.
+ *
+ * It is a band rather than a full frame so it can scale with the page width
+ * without distorting: a cusped arch stretched vertically stops reading as
+ * one. The jambs continue below it as CSS pilasters, and the opening is
+ * punched out with `fill-rule: evenodd`, so whatever is behind — the mandala,
+ * the skyline — shows through it.
+ */
+export function ArchBand({ className = "" }: { className?: string }) {
+  const shape = { springY: SPRING, lobes: 12, bulge: 0.58, ogee: 0.17 } as const;
+  const inner = cuspedArch({
+    ...shape,
+    width: W - JAMB * 2,
+    height: ARCH_H,
+    offsetX: JAMB,
+  });
+  // A beaded course running just outside the opening.
+  const grow = 34;
+  const outer = cuspedArch({
+    ...shape,
+    width: W - JAMB * 2 + grow * 2,
+    height: ARCH_H + grow,
+    offsetX: JAMB - grow,
+  });
+
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className={`w-full ${className}`}
+      aria-hidden="true"
+      preserveAspectRatio="xMidYMax meet"
+    >
+      <defs>
+        <linearGradient id="stone" x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset="0%" stopColor="#f7ead0" />
+          <stop offset="45%" stopColor="#e9d4ab" />
+          <stop offset="100%" stopColor="#d2b684" />
+        </linearGradient>
+        <linearGradient id="stone-edge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fffaf0" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#b2905e" stopOpacity="0.5" />
+        </linearGradient>
+        <pattern id="jali-sm" width="26" height="26" patternUnits="userSpaceOnUse">
+          <path
+            d="M13 1 L25 13 L13 25 L1 13 Z"
+            fill="none"
+            stroke="#b2905e"
+            strokeWidth="1.1"
+            opacity="0.45"
+          />
+          <circle cx="13" cy="13" r="2.6" fill="#b2905e" opacity="0.28" />
+        </pattern>
+      </defs>
+
+      {/* A palace on the horizon, seen through the opening. Clipped to the
+          arch itself, so nothing spills over the jambs. */}
+      <clipPath id="arch-opening">
+        <path d={`${inner} L ${W - JAMB} ${SPRING} L ${JAMB} ${SPRING} Z`} />
+      </clipPath>
+      <g clipPath="url(#arch-opening)">
+        <Skyline
+          transform={`translate(${JAMB}, ${SPRING - SKYLINE_H * SKY_SCALE}) scale(${SKY_SCALE})`}
+        />
+      </g>
+
+      {/* The band, with the arch opening punched out of it. */}
+      <path
+        d={`M0 0 H${W} V${H} H0 Z ${inner} L ${W - JAMB} ${SPRING} L ${JAMB} ${SPRING} Z`}
+        fillRule="evenodd"
+        fill="url(#stone)"
+      />
+      {/* Jali fretwork across the spandrels, clipped to the same band. */}
+      <path
+        d={`M0 0 H${W} V${H} H0 Z ${inner} L ${W - JAMB} ${SPRING} L ${JAMB} ${SPRING} Z`}
+        fillRule="evenodd"
+        fill="url(#jali-sm)"
+      />
+
+      {/* Carved outline of the opening. */}
+      <path d={inner} fill="none" stroke="#a9875a" strokeWidth="3" />
+      <path d={inner} fill="none" stroke="#fff6e4" strokeWidth="1.2" opacity="0.8" />
+
+      {/* A beaded course following the arch, a little outside it. */}
+      <path
+        d={outer}
+        fill="none"
+        stroke="#b2905e"
+        strokeWidth="1.6"
+        strokeDasharray="2 9"
+        opacity="0.75"
+      />
+
+      {/* Top and bottom rails of the band. */}
+      <rect x="0" y="0" width={W} height="14" fill="url(#stone-edge)" />
+      <rect x="0" y={H - 6} width={W} height="6" fill="#c2a475" opacity="0.5" />
+    </svg>
+  );
+}
+
