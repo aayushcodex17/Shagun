@@ -289,3 +289,84 @@ export function Chrysanthemum({ x, y, r = 9 }: { x: number; y: number; r?: numbe
     </g>
   );
 }
+
+/**
+ * A mass of blossom spilling over the stone, as bougainvillea does when it is
+ * trained over an arch.
+ *
+ * Positions come from a cheap deterministic hash rather than Math.random: the
+ * same cluster has to render identically on the server and on the client, and
+ * this codebase has already been bitten once by a hydration mismatch.
+ */
+export function BlossomCluster({
+  x,
+  y,
+  rx = 46,
+  ry = 30,
+  count = 18,
+  seed = 1,
+  scale = 1,
+}: {
+  x: number;
+  y: number;
+  rx?: number;
+  ry?: number;
+  count?: number;
+  seed?: number;
+  scale?: number;
+}) {
+  const rand = (i: number, salt: number) => {
+    const v = Math.sin((i + 1) * 12.9898 + seed * 78.233 + salt * 37.719) * 43758.5453;
+    return v - Math.floor(v);
+  };
+
+  const petals = ["#e0356b", "#f06292", "#f8bbd0", "#d81b60"];
+
+  const items = Array.from({ length: count }, (_, i) => {
+    const a = rand(i, 1) * Math.PI * 2;
+    const d = Math.sqrt(rand(i, 2));
+    return {
+      cx: n(Math.cos(a) * rx * d),
+      cy: n(Math.sin(a) * ry * d),
+      r: n(2.8 + rand(i, 3) * 3.6),
+      tone: petals[Math.floor(rand(i, 4) * petals.length)],
+      leaf: rand(i, 5) > 0.62,
+      rot: n(rand(i, 6) * 360),
+    };
+  });
+
+  return (
+    <g transform={`translate(${x}, ${y}) scale(${scale})`} aria-hidden="true">
+      {/* Foliage first, so the flowers sit on top of it. */}
+      {items
+        .filter((it) => it.leaf)
+        .map((it, i) => (
+          <Leaf
+            key={`l${i}`}
+            x={it.cx}
+            y={it.cy}
+            angle={it.rot}
+            size={it.r * 2.6}
+            tone={i % 2 ? FLORA.leaf : FLORA.leafLight}
+          />
+        ))}
+      {items.map((it, i) => (
+        <g key={`f${i}`} transform={`translate(${it.cx}, ${it.cy}) rotate(${it.rot})`}>
+          {/* Four bracts around a pale eye — bougainvillea, not a daisy. */}
+          {[0, 90, 180, 270].map((b) => (
+            <ellipse
+              key={b}
+              cx={0}
+              cy={-it.r * 0.6}
+              rx={it.r * 0.52}
+              ry={it.r * 0.68}
+              fill={it.tone}
+              transform={`rotate(${b})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r={it.r * 0.22} fill="#fff3c4" />
+        </g>
+      ))}
+    </g>
+  );
+}
