@@ -161,6 +161,9 @@ export function ArchBand({ className = "" }: { className?: string }) {
       <FloralSpray x={88} y={112} scale={1.2} />
       <FloralSpray x={W - 88} y={112} scale={1.2} flip />
 
+      <FloralSpray x={112} y={500} scale={1.12} />
+      <FloralSpray x={W - 112} y={500} scale={1.12} flip />
+
       {/* A pair in the spandrels, facing each other across the arch — the
           flat stone either side of the shoulders is exactly where a carved
           jharokha carries them. */}
@@ -168,10 +171,10 @@ export function ArchBand({ className = "" }: { className?: string }) {
       <Peacock x={W - 200} baseY={356} scale={1.12} flip />
 
       {/* Marigold strings, tied to the arch where its lobes meet. */}
-      {[2, 3, 4, 8, 9, 10].map((i) => {
+      {[1, 2, 3, 4, 8, 9, 10, 11].map((i) => {
         const [x, y] = hangs[i];
         // Longest on the shoulders, shortest as they climb toward the tip.
-        const drop = [0, 0, 118, 92, 70, 0, 0, 0, 70, 92, 118][i] ?? 80;
+        const drop = [0, 142, 118, 92, 70, 0, 0, 0, 70, 92, 118, 142][i] ?? 80;
         return <Garland key={i} x={x} y={y} length={drop} seed={i * 1.7} />;
       })}
 

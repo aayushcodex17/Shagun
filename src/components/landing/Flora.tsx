@@ -116,38 +116,79 @@ export function FloralSpray({
   scale?: number;
   flip?: boolean;
 }) {
-  const stems = [-62, -34, -8, 18, 44];
+  // Nine stems rather than five, at uneven lengths — an even fan reads as a
+  // diagram, and the gaps between equal spokes are what made it look sparse.
+  const stems: Array<[number, number]> = [
+    [-78, 34],
+    [-62, 46],
+    [-48, 30],
+    [-34, 48],
+    [-20, 36],
+    [-6, 50],
+    [10, 34],
+    [26, 46],
+    [44, 32],
+    [58, 42],
+  ];
+
+  const rad = (deg: number) => (deg * Math.PI) / 180;
+
   return (
     <g
       transform={`translate(${x}, ${y}) scale(${flip ? -scale : scale}, ${scale})`}
       aria-hidden="true"
     >
-      {/* Foliage, fanned out behind everything. */}
-      {stems.map((a, i) => (
-        <g key={a}>
-          <path
-            d={`M 0 0 Q ${n(Math.cos((a * Math.PI) / 180) * 22)} ${n(Math.sin((a * Math.PI) / 180) * 22)} ${n(Math.cos((a * Math.PI) / 180) * 40)} ${n(Math.sin((a * Math.PI) / 180) * 40)}`}
-            stroke={FLORA.leaf[1]}
-            strokeWidth="1.2"
-            fill="none"
-            opacity="0.8"
-          />
-          <Leaf
-            x={Math.cos((a * Math.PI) / 180) * 40}
-            y={Math.sin((a * Math.PI) / 180) * 40}
-            angle={a - 90}
-            size={i % 2 ? 19 : 15}
-            tone={i % 2 ? FLORA.leaf : FLORA.leafLight}
-          />
-        </g>
-      ))}
+      {/* Foliage, fanned out behind everything. Two leaves per stem, one at
+          the tip and one set back along it, so the mass has depth instead of
+          a single outline of leaf-tips. */}
+      {stems.map(([a, len], i) => {
+        const tx = Math.cos(rad(a)) * len;
+        const ty = Math.sin(rad(a)) * len;
+        const mx = Math.cos(rad(a)) * len * 0.56;
+        const my = Math.sin(rad(a)) * len * 0.56;
+        return (
+          <g key={a}>
+            <path
+              d={`M 0 0 Q ${n(mx)} ${n(my)} ${n(tx)} ${n(ty)}`}
+              stroke={FLORA.leaf[1]}
+              strokeWidth="1.2"
+              fill="none"
+              opacity="0.8"
+            />
+            <Leaf
+              x={tx}
+              y={ty}
+              angle={a - 90}
+              size={i % 2 ? 19 : 15}
+              tone={i % 2 ? FLORA.leaf : FLORA.leafLight}
+            />
+            <Leaf
+              x={mx}
+              y={my}
+              angle={a - 90 + (i % 2 ? 16 : -16)}
+              size={i % 3 ? 13 : 11}
+              tone={i % 3 ? FLORA.leafLight : FLORA.leaf}
+            />
+          </g>
+        );
+      })}
 
-      {/* Blooms, clustered at the heart of the spray. */}
-      <Rose x={2} y={-6} r={10} />
-      <Rose x={20} y={12} r={7.5} tone={FLORA.blush} />
-      <Marigold x={-16} y={10} r={7.5} />
-      <Marigold x={14} y={-22} r={6} />
-      <Rose x={-6} y={22} r={5.5} tone={FLORA.blush} />
+      {/* Blooms: three large at the heart, then medium and small worked out
+          through the foliage so the cluster has no bald patches. */}
+      <Rose x={1} y={-7} r={11} />
+      <Rose x={19} y={10} r={8.5} tone={FLORA.blush} />
+      <Marigold x={-17} y={7} r={8.5} />
+
+      <Marigold x={13} y={-24} r={6.5} />
+      <Rose x={-8} y={21} r={6.5} tone={FLORA.blush} />
+      <Rose x={-28} y={-11} r={6} />
+      <Marigold x={31} y={-7} r={6} />
+
+      <Rose x={5} y={30} r={4.6} tone={FLORA.blush} />
+      <Marigold x={-33} y={20} r={4.8} />
+      <Rose x={30} y={25} r={4.4} />
+      <Marigold x={-4} y={-33} r={4.6} />
+      <Rose x={41} y={6} r={4.2} tone={FLORA.blush} />
     </g>
   );
 }
