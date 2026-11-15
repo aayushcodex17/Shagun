@@ -1,5 +1,6 @@
 import { cuspedArch, cuspedArchPoints } from "@/components/landing/arch-path";
 import { Garland } from "@/components/landing/Garland";
+import { FloralSpray } from "@/components/landing/Flora";
 import { Peacock } from "@/components/landing/Peacock";
 import { Skyline, SKYLINE_H } from "@/components/landing/Skyline";
 
@@ -50,15 +51,15 @@ export function ArchBand({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className={`w-full ${className}`}
+      className={`w-full overflow-visible ${className}`}
       aria-hidden="true"
       preserveAspectRatio="xMidYMax meet"
     >
       <defs>
         <linearGradient id="stone" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0%" stopColor="#f7ead0" />
-          <stop offset="45%" stopColor="#e9d4ab" />
-          <stop offset="100%" stopColor="#d2b684" />
+          <stop offset="0%" stopColor="#fff0d2" />
+          <stop offset="45%" stopColor="#f3cf96" />
+          <stop offset="100%" stopColor="#dca868" />
         </linearGradient>
         <linearGradient id="stone-edge" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#fffaf0" stopOpacity="0.9" />
@@ -76,11 +77,11 @@ export function ArchBand({ className = "" }: { className?: string }) {
           <path
             d="M13 1 L25 13 L13 25 L1 13 Z"
             fill="none"
-            stroke="#b2905e"
+            stroke="#a8641f"
             strokeWidth="1.1"
-            opacity="0.45"
+            opacity="0.42"
           />
-          <circle cx="13" cy="13" r="2.6" fill="#b2905e" opacity="0.28" />
+          <circle cx="13" cy="13" r="2.6" fill="#c2410c" opacity="0.26" />
         </pattern>
       </defs>
 
@@ -145,11 +146,18 @@ export function ArchBand({ className = "" }: { className?: string }) {
         opacity="0.75"
       />
 
+      {/* Sprays where the arch meets its jambs, and again in the upper
+          corners — the two places a carved panel is always dressed. */}
+      <FloralSpray x={JAMB + 2} y={SPRING - 40} scale={1.5} />
+      <FloralSpray x={W - JAMB - 2} y={SPRING - 40} scale={1.5} flip />
+      <FloralSpray x={88} y={112} scale={1.2} />
+      <FloralSpray x={W - 88} y={112} scale={1.2} flip />
+
       {/* A pair in the spandrels, facing each other across the arch — the
           flat stone either side of the shoulders is exactly where a carved
           jharokha carries them. */}
-      <Peacock x={196} baseY={332} scale={1.05} fill="#2f7d70" />
-      <Peacock x={W - 196} baseY={332} scale={1.05} flip fill="#2f7d70" />
+      <Peacock x={200} baseY={356} scale={1.12} />
+      <Peacock x={W - 200} baseY={356} scale={1.12} flip />
 
       {/* Marigold strings, tied to the arch where its lobes meet. */}
       {[2, 3, 4, 8, 9, 10].map((i) => {

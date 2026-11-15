@@ -12,14 +12,18 @@ export function Peacock({
   baseY,
   scale = 1,
   flip = false,
-  fill = "#0f7a6c",
+  body: bodyFill = "#0b64a8",
+  tail: tailFill = "#0f8f73",
+  eye = "#e8a713",
 }: {
   x: number;
   /** The rail it stands on. */
   baseY: number;
   scale?: number;
   flip?: boolean;
-  fill?: string;
+  body?: string;
+  tail?: string;
+  eye?: string;
 }) {
   const body = [
     // Body: a plump oval leaning forward.
@@ -60,21 +64,22 @@ export function Peacock({
       transform={`translate(${x}, ${baseY}) scale(${flip ? -scale : scale}, ${scale})`}
       aria-hidden="true"
     >
-      <g opacity="0.5">
-        <path d={tail.join(" ")} fill="none" stroke={fill} strokeWidth="1.6" />
-        <path d={eyes.join(" ")} fill={fill} />
+      <g opacity="0.72">
+        <path d={tail.join(" ")} fill="none" stroke={tailFill} strokeWidth="1.7" />
+        <path d={eyes.join(" ")} fill={eye} />
+        <path d={eyes.join(" ")} fill="none" stroke={tailFill} strokeWidth="0.8" />
       </g>
-      <path d={body.join(" ")} fill={fill} opacity="0.82" />
-      <path d={crest.join(" ")} fill="none" stroke={fill} strokeWidth="1.3" opacity="0.82" />
+      <path d={body.join(" ")} fill={bodyFill} />
+      <path d={crest.join(" ")} fill="none" stroke={eye} strokeWidth="1.3" />
       {[
         [14, -75],
         [17, -77],
         [20, -75],
       ].map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r="1.7" fill={fill} opacity="0.82" />
+        <circle key={i} cx={cx} cy={cy} r="1.8" fill={eye} />
       ))}
       {/* Legs. */}
-      <path d="M -4 0 V 7 M 4 0 V 7" stroke={fill} strokeWidth="1.5" opacity="0.7" />
+      <path d="M -4 0 V 7 M 4 0 V 7" stroke="#8a5a1e" strokeWidth="1.5" opacity="0.8" />
     </g>
   );
 }

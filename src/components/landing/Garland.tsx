@@ -1,3 +1,5 @@
+import { FLORA, Leaf } from "@/components/landing/Flora";
+
 const n = (v: number) => Math.round(v * 10) / 10;
 
 /**
@@ -76,6 +78,10 @@ export function Garland({
         animationDelay: `${-seed}s`,
       }}
     >
+      {/* Mango leaves at the knot, the way a string is actually tied. */}
+      <Leaf x={x - 7} y={y - 2} angle={-38} size={15} tone={FLORA.leaf} />
+      <Leaf x={x + 7} y={y - 2} angle={38} size={15} tone={FLORA.leafLight} />
+
       {/* The thread. */}
       <path
         d={`M ${n(x)} ${n(y)} Q ${n(x + 3)} ${n(y + length * 0.5)} ${n(x)} ${n(y + length)}`}
