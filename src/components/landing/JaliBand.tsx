@@ -1,12 +1,9 @@
 import { cuspedArch } from "@/components/landing/arch-path";
 import { Diya, DiyaDefs } from "@/components/landing/Diya";
-import { Chrysanthemum, Jasmine, Marigold, Rose, Shrub } from "@/components/landing/Flora";
-import { Peacock } from "@/components/landing/Peacock";
+import { Chrysanthemum, Jasmine, Marigold, Rose } from "@/components/landing/Flora";
 
 const W = 1000;
-const BALUSTRADE_H = 132;
-/** The balustrade, plus a strip of ground beneath it for the camels. */
-const H = 196;
+const H = 132;
 const RAIL = 15;
 const BAYS = 14;
 
@@ -23,8 +20,8 @@ export function JaliBand({ className = "" }: { className?: string }) {
   const bays = Array.from({ length: BAYS }, (_, i) =>
     cuspedArch({
       width: bayW * 0.66,
-      height: BALUSTRADE_H - RAIL * 2 - 14,
-      springY: BALUSTRADE_H - RAIL,
+      height: H - RAIL * 2 - 14,
+      springY: H - RAIL,
       lobes: 4,
       bulge: 0.5,
       ogee: 0.22,
@@ -53,11 +50,11 @@ export function JaliBand({ className = "" }: { className?: string }) {
       </defs>
 
       {/* Lattice behind the bays, visible only through the cut-outs. */}
-      <rect x="0" y={RAIL} width={W} height={BALUSTRADE_H - RAIL * 2} fill="url(#jali-mesh)" />
+      <rect x="0" y={RAIL} width={W} height={H - RAIL * 2} fill="url(#jali-mesh)" />
 
       {/* Stone band with the bays punched out. */}
       <path
-        d={`M0 0 H${W} V${BALUSTRADE_H} H0 Z ${bays}`}
+        d={`M0 0 H${W} V${H} H0 Z ${bays}`}
         fillRule="evenodd"
         fill="url(#jali-stone)"
       />
@@ -69,8 +66,8 @@ export function JaliBand({ className = "" }: { className?: string }) {
       {/* Rails top and bottom. */}
       <rect x="0" y="0" width={W} height={RAIL} fill="#e4cea4" />
       <rect x="0" y="0" width={W} height="3" fill="#fff6e4" opacity="0.8" />
-      <rect x="0" y={BALUSTRADE_H - RAIL} width={W} height={RAIL} fill="#dcc294" />
-      <rect x="0" y={BALUSTRADE_H - 3} width={W} height="3" fill="#a9875a" opacity="0.6" />
+      <rect x="0" y={H - RAIL} width={W} height={RAIL} fill="#dcc294" />
+      <rect x="0" y={H - 3} width={W} height="3" fill="#a9875a" opacity="0.6" />
 
       {/* Blooms scattered along the rail, between the lamps. */}
       <Rose x={W * 0.17} y={RAIL - 5} r={7} />
@@ -81,20 +78,6 @@ export function JaliBand({ className = "" }: { className?: string }) {
       <Rose x={W * 0.675} y={RAIL - 5} r={7} />
       <Marigold x={W * 0.83} y={RAIL - 4} r={6.5} />
       <Jasmine x={W * 0.885} y={RAIL - 3} r={5} />
-
-      {/* Peacocks standing at each end of the rail, as on a real jharokha. */}
-      <Peacock x={128} baseY={RAIL} scale={1.35} />
-      <Peacock x={W - 128} baseY={RAIL} scale={1.35} flip />
-
-      {/* ---- The ground below ----
-          Drawn after the rails: the camels stand in front of the balustrade
-          and overlap it, rather than being cut off at its edge. */}
-      <Shrub x={300} baseY={H - 4} w={74} h={34} seed={0.4} />
-      <Shrub x={500} baseY={H - 2} w={96} h={42} seed={1.9} />
-      <Shrub x={700} baseY={H - 4} w={74} h={34} seed={3.1} />
-      <Shrub x={404} baseY={H - 1} w={56} h={26} seed={2.4} />
-      <Shrub x={598} baseY={H - 1} w={56} h={26} seed={5.2} />
-
 
       {/* Lamps along the rail, each on its own phase. */}
       {[0.08, 0.26, 0.5, 0.74, 0.92].map((t, i) => (

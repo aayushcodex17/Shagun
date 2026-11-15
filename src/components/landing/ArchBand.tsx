@@ -1,7 +1,7 @@
 import { cuspedArch, cuspedArchPoints } from "@/components/landing/arch-path";
 import { Garland } from "@/components/landing/Garland";
 import { Couple } from "@/components/landing/Couple";
-import { BlossomCluster, FloralSpray, Lotus } from "@/components/landing/Flora";
+import { FloralSpray, Lotus } from "@/components/landing/Flora";
 import { Peacock } from "@/components/landing/Peacock";
 import { Skyline, SKYLINE_H } from "@/components/landing/Skyline";
 
@@ -177,25 +177,6 @@ export function ArchBand({ className = "" }: { className?: string }) {
         const kind = i === 3 || i === 9 ? "jasmine" : "marigold";
         return (
           <Garland key={i} x={x} y={y} length={drop} seed={i * 1.7} kind={kind} />
-        );
-      })}
-
-      {/* Blossom trained over the arch, spilling down its shoulders. Hung
-          from the same cusp points as the garlands, so it follows the curve
-          rather than floating near it. */}
-      {[1, 2, 3, 9, 10, 11].map((i) => {
-        const [bx, by] = hangs[i];
-        const outer = i === 1 || i === 11;
-        return (
-          <BlossomCluster
-            key={`b${i}`}
-            x={bx}
-            y={by - 6}
-            rx={outer ? 54 : 44}
-            ry={outer ? 40 : 30}
-            count={outer ? 22 : 16}
-            seed={i * 3.3}
-          />
         );
       })}
 
