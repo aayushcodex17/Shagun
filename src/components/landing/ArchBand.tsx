@@ -1,7 +1,7 @@
 import { cuspedArch, cuspedArchPoints } from "@/components/landing/arch-path";
 import { Garland } from "@/components/landing/Garland";
 import { Couple } from "@/components/landing/Couple";
-import { FloralSpray, Lotus } from "@/components/landing/Flora";
+import { FloralSpray } from "@/components/landing/Flora";
 import { Peacock } from "@/components/landing/Peacock";
 import { Skyline, SKYLINE_H } from "@/components/landing/Skyline";
 
@@ -156,10 +156,10 @@ export function ArchBand({ className = "" }: { className?: string }) {
 
       {/* Sprays where the arch meets its jambs, and again in the upper
           corners — the two places a carved panel is always dressed. */}
-      <FloralSpray x={JAMB + 2} y={SPRING - 40} scale={1.5} variant={0} />
-      <FloralSpray x={W - JAMB - 2} y={SPRING - 40} scale={1.5} flip variant={2} />
-      <FloralSpray x={88} y={112} scale={1.2} variant={1} />
-      <FloralSpray x={W - 88} y={112} scale={1.2} flip variant={3} />
+      <FloralSpray x={JAMB + 2} y={SPRING - 40} scale={1.5} />
+      <FloralSpray x={W - JAMB - 2} y={SPRING - 40} scale={1.5} flip />
+      <FloralSpray x={88} y={112} scale={1.2} />
+      <FloralSpray x={W - 88} y={112} scale={1.2} flip />
 
       {/* A pair in the spandrels, facing each other across the arch — the
           flat stone either side of the shoulders is exactly where a carved
@@ -172,16 +172,8 @@ export function ArchBand({ className = "" }: { className?: string }) {
         const [x, y] = hangs[i];
         // Longest on the shoulders, shortest as they climb toward the tip.
         const drop = [0, 0, 118, 92, 70, 0, 0, 0, 70, 92, 118][i] ?? 80;
-        // The middle string on each side is jasmine, so white breaks up the
-        // run of orange instead of six identical strands.
-        const kind = i === 3 || i === 9 ? "jasmine" : "marigold";
-        return (
-          <Garland key={i} x={x} y={y} length={drop} seed={i * 1.7} kind={kind} />
-        );
+        return <Garland key={i} x={x} y={y} length={drop} seed={i * 1.7} />;
       })}
-
-      {/* A lotus set at the keystone, where the two halves of the arch meet. */}
-      <Lotus x={W / 2} y={SPRING - ARCH_H * 1.17 - 24} r={19} />
 
       {/* Top and bottom rails of the band. */}
       <rect x="0" y="0" width={W} height="14" fill="url(#stone-edge)" />
