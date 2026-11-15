@@ -1,5 +1,6 @@
 import { cuspedArch, cuspedArchPoints } from "@/components/landing/arch-path";
 import { Garland } from "@/components/landing/Garland";
+import { Couple } from "@/components/landing/Couple";
 import { FloralSpray } from "@/components/landing/Flora";
 import { Peacock } from "@/components/landing/Peacock";
 import { Skyline, SKYLINE_H } from "@/components/landing/Skyline";
@@ -11,6 +12,8 @@ const SPRING = H;
 const ARCH_H = 545;
 /** Scales the 600-unit skyline to the width of the opening. */
 const SKY_SCALE = (1000 - 168 * 2) / 600;
+/** Top of the skyline's terrace wall, in band units — the floor they stand on. */
+const TERRACE_Y = 700 - SKYLINE_H * SKY_SCALE + 128 * SKY_SCALE;
 const JAMB = 168;
 
 /**
@@ -100,9 +103,14 @@ export function ArchBand({ className = "" }: { className?: string }) {
           fill="url(#lamplight)"
         />
         <Skyline
-          className="skyline-parallax"
           transform={`translate(${JAMB}, ${SPRING - SKYLINE_H * SKY_SCALE}) scale(${SKY_SCALE})`}
         />
+        {/* The skyline used to drift on scroll for depth. That stopped
+            working the moment anyone stood on it: the terrace slid out from
+            under the couple's feet. Ground that is walked on holds still. */}
+        {/* Standing on the terrace, in front of the palace. Inside the same
+            clip, so they are part of the view through the arch. */}
+        <Couple x={W / 2} baseY={TERRACE_Y} scale={0.88} />
       </g>
 
       {/* The band, with the arch opening punched out of it. */}

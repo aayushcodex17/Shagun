@@ -49,7 +49,7 @@ export function HeroCard() {
         <div className="relative">
           <ArchBand />
 
-          <div className="absolute inset-x-[19%] bottom-[16%] text-center">
+          <div className="absolute inset-x-[21%] bottom-[23%] text-center">
             <p className="enter-ink d2 font-deva text-sm text-maroon sm:text-base">
               ॥ शुभ विवाह ॥
             </p>
@@ -71,7 +71,7 @@ export function HeroCard() {
           <Pilaster side="left" />
 
           <div className="min-w-0 flex-1 px-4 pt-7 pb-9 text-center sm:px-8 sm:pt-9 sm:pb-12">
-            <h1 className="enter-ink d4 font-display text-5xl leading-[0.98] font-light text-ink sm:text-7xl">
+            <h1 className="enter-ink d4 font-display text-[clamp(1.75rem,7.4vw,4.5rem)] leading-[1.02] font-light text-ink">
               <span className="foil">{wedding.groom}</span>
               <span className="font-display mx-3 align-middle text-3xl text-marigold-ink italic sm:mx-4 sm:text-4xl">
                 &amp;

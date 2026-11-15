@@ -485,12 +485,6 @@
   }
 }
 
-@keyframes skyline-drift {
-  to {
-    transform: translateY(30px);
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   /* Flames pivot on the wick, not on their own middle. */
   .diya-flame,
@@ -520,13 +514,67 @@
     animation: lamplight-breathe 7s ease-in-out infinite;
   }
 
-  /* Scroll-driven, so the skyline lags the page and the opening gains depth.
-     Browsers without scroll timelines simply hold it still. */
-  @supports (animation-timeline: scroll()) {
-    .skyline-parallax {
-      animation: skyline-drift linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0 70vh;
-    }
+}
+
+/* ---- The couple ----
+   Two figures do not breathe in time, so these do not either: different
+   periods, opposite starting directions, and the trailing cloth drifting on
+   its own clock again. All decoration, so all of it is optional. */
+
+@keyframes couple-sway-a {
+  0%,
+  100% {
+    transform: rotate(-0.7deg);
+  }
+  50% {
+    transform: rotate(0.7deg);
+  }
+}
+
+@keyframes couple-sway-b {
+  0%,
+  100% {
+    transform: rotate(0.65deg);
+  }
+  50% {
+    transform: rotate(-0.8deg);
+  }
+}
+
+@keyframes drape-drift {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(2.4deg);
+  }
+}
+
+.couple-figure {
+  transform-box: fill-box;
+  /* They pivot at the floor, the way a standing person shifts their weight. */
+  transform-origin: 50% 100%;
+}
+
+.drape-a,
+.drape-b {
+  transform-box: fill-box;
+  /* Cloth swings from where it is pinned, at the shoulder. */
+  transform-origin: 50% 0%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .couple-sway-a {
+    animation: couple-sway-a 6.4s ease-in-out infinite;
+  }
+  .couple-sway-b {
+    animation: couple-sway-b 7.9s ease-in-out infinite;
+  }
+  .drape-a {
+    animation: drape-drift 4.3s ease-in-out infinite;
+  }
+  .drape-b {
+    animation: drape-drift 5.2s ease-in-out -1.4s infinite;
   }
 }
