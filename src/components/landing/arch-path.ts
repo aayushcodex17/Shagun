@@ -7,6 +7,47 @@
  * cusps. An even lobe count puts a cusp junction dead centre, which is what
  * gives the arch its point, and the apex is then pulled up into the ogee tip.
  */
+export interface ArchOptions {
+  width: number;
+  /** Height of the arch itself, from the spring line up to the apex. */
+  height: number;
+  /** Y of the spring line — where the arch meets its jambs. */
+  springY: number;
+  lobes?: number;
+  /** How far each cusp bites inward, as a share of the segment's chord. */
+  bulge?: number;
+  /** How far the tip is drawn up past the ellipse, as a share of height. */
+  ogee?: number;
+  /** Shifts the finished arch horizontally. */
+  offsetX?: number;
+}
+
+/**
+ * The cusp junctions along the arch, left spring to right spring. Anything
+ * hung from the arch — a garland, a lamp — uses these, so it lands exactly on
+ * the curve rather than being eyeballed against it.
+ */
+export function cuspedArchPoints({
+  width,
+  height,
+  springY,
+  lobes = 12,
+  ogee = 0.1,
+  offsetX = 0,
+}: ArchOptions): Array<[number, number]> {
+  const cx = width / 2 + offsetX;
+  const points: Array<[number, number]> = [];
+  for (let i = 0; i <= lobes; i += 1) {
+    const angle = Math.PI * (1 - i / lobes);
+    points.push([
+      cx + (width / 2) * Math.cos(angle),
+      springY - height * Math.sin(angle),
+    ]);
+  }
+  points[lobes / 2] = [cx, springY - height * (1 + ogee)];
+  return points;
+}
+
 export function cuspedArch({
   width,
   height,

@@ -1,4 +1,6 @@
-import { cuspedArch } from "@/components/landing/arch-path";
+import { cuspedArch, cuspedArchPoints } from "@/components/landing/arch-path";
+import { Garland } from "@/components/landing/Garland";
+import { Peacock } from "@/components/landing/Peacock";
 import { Skyline, SKYLINE_H } from "@/components/landing/Skyline";
 
 const W = 1000;
@@ -27,6 +29,15 @@ export function ArchBand({ className = "" }: { className?: string }) {
     height: ARCH_H,
     offsetX: JAMB,
   });
+  // Hang points for the garlands: the cusp junctions on each shoulder. The
+  // four nearest the apex are skipped so nothing hangs over the title.
+  const hangs = cuspedArchPoints({
+    ...shape,
+    width: W - JAMB * 2,
+    height: ARCH_H,
+    offsetX: JAMB,
+  });
+
   // A beaded course running just outside the opening.
   const grow = 34;
   const outer = cuspedArch({
@@ -53,6 +64,9 @@ export function ArchBand({ className = "" }: { className?: string }) {
           <stop offset="0%" stopColor="#fffaf0" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#b2905e" stopOpacity="0.5" />
         </linearGradient>
+        <filter id="soffit" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="8" />
+        </filter>
         <pattern id="jali-sm" width="26" height="26" patternUnits="userSpaceOnUse">
           <path
             d="M13 1 L25 13 L13 25 L1 13 Z"
@@ -89,6 +103,20 @@ export function ArchBand({ className = "" }: { className?: string }) {
         fill="url(#jali-sm)"
       />
 
+      {/* The thickness of the wall: a soft shadow cast inward from the
+          opening's edge, so the arch reads as cut through stone rather than
+          printed on it. */}
+      <g clipPath="url(#arch-opening)">
+        <path
+          d={inner}
+          fill="none"
+          stroke="#6b4a1c"
+          strokeWidth="26"
+          opacity="0.3"
+          filter="url(#soffit)"
+        />
+      </g>
+
       {/* Carved outline of the opening. */}
       <path d={inner} fill="none" stroke="#a9875a" strokeWidth="3" />
       <path d={inner} fill="none" stroke="#fff6e4" strokeWidth="1.2" opacity="0.8" />
@@ -102,6 +130,20 @@ export function ArchBand({ className = "" }: { className?: string }) {
         strokeDasharray="2 9"
         opacity="0.75"
       />
+
+      {/* A pair in the spandrels, facing each other across the arch — the
+          flat stone either side of the shoulders is exactly where a carved
+          jharokha carries them. */}
+      <Peacock x={196} baseY={332} scale={1.05} fill="#2f7d70" />
+      <Peacock x={W - 196} baseY={332} scale={1.05} flip fill="#2f7d70" />
+
+      {/* Marigold strings, tied to the arch where its lobes meet. */}
+      {[2, 3, 4, 8, 9, 10].map((i) => {
+        const [x, y] = hangs[i];
+        // Longest on the shoulders, shortest as they climb toward the tip.
+        const drop = [0, 0, 118, 92, 70, 0, 0, 0, 70, 92, 118][i] ?? 80;
+        return <Garland key={i} x={x} y={y} length={drop} seed={i * 1.7} />;
+      })}
 
       {/* Top and bottom rails of the band. */}
       <rect x="0" y="0" width={W} height="14" fill="url(#stone-edge)" />
