@@ -1,4 +1,5 @@
 import { cuspedArch } from "@/components/landing/arch-path";
+import { Diya, DiyaDefs } from "@/components/landing/Diya";
 
 const W = 1000;
 const H = 132;
@@ -32,7 +33,7 @@ export function JaliBand({ className = "" }: { className?: string }) {
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className={`w-full ${className}`}
+      className={`w-full overflow-visible ${className}`}
       aria-hidden="true"
       preserveAspectRatio="xMidYMin meet"
     >
@@ -41,6 +42,7 @@ export function JaliBand({ className = "" }: { className?: string }) {
           <stop offset="0%" stopColor="#f2e1c2" />
           <stop offset="100%" stopColor="#cdb083" />
         </linearGradient>
+        <DiyaDefs />
         <pattern id="jali-mesh" width="14" height="14" patternUnits="userSpaceOnUse">
           <path d="M7 0 L14 7 L7 14 L0 7 Z" fill="none" stroke="#b2905e" strokeWidth="0.9" opacity="0.5" />
         </pattern>
@@ -65,6 +67,12 @@ export function JaliBand({ className = "" }: { className?: string }) {
       <rect x="0" y="0" width={W} height="3" fill="#fff6e4" opacity="0.8" />
       <rect x="0" y={H - RAIL} width={W} height={RAIL} fill="#dcc294" />
       <rect x="0" y={H - 3} width={W} height="3" fill="#a9875a" opacity="0.6" />
+
+      {/* Lamps along the rail, each on its own phase. */}
+      {[0.08, 0.26, 0.5, 0.74, 0.92].map((t, i) => (
+        <Diya key={t} x={W * t} y={RAIL - 1} scale={1.18} phase={i * 0.63} />
+      ))}
+
     </svg>
   );
 }

@@ -423,3 +423,110 @@
       transparent 1px 15px
     );
 }
+
+/* ---- Living detail ----
+   The lamps, the garlands and the light behind the arch. All of it is
+   decorative, so all of it sits inside no-preference: with motion reduced the
+   flames stand still and the strings hang straight, and nothing disappears. */
+
+@keyframes flame-dance {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    opacity: 0.95;
+  }
+  25% {
+    transform: scale(0.93, 1.13);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.07, 0.92);
+    opacity: 0.88;
+  }
+  75% {
+    transform: scale(0.96, 1.07);
+    opacity: 1;
+  }
+}
+
+@keyframes glow-flicker {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  65% {
+    opacity: 0.68;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes garland-sway {
+  0%,
+  100% {
+    transform: rotate(-1.7deg);
+  }
+  50% {
+    transform: rotate(1.7deg);
+  }
+}
+
+@keyframes lamplight-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes skyline-drift {
+  to {
+    transform: translateY(30px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Flames pivot on the wick, not on their own middle. */
+  .diya-flame,
+  .diya-core {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flame-dance 1.5s ease-in-out infinite;
+  }
+  .diya-core {
+    animation-duration: 1.1s;
+  }
+  .diya-glow {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: glow-flicker 2.3s ease-in-out infinite;
+  }
+
+  /* The origin is set per string, in viewBox units. */
+  .garland-sway {
+    transform-box: view-box;
+    animation-name: garland-sway;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  .arch-lamplight {
+    animation: lamplight-breathe 7s ease-in-out infinite;
+  }
+
+  /* Scroll-driven, so the skyline lags the page and the opening gains depth.
+     Browsers without scroll timelines simply hold it still. */
+  @supports (animation-timeline: scroll()) {
+    .skyline-parallax {
+      animation: skyline-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 70vh;
+    }
+  }
+}

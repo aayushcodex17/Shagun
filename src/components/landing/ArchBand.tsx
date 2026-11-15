@@ -64,6 +64,11 @@ export function ArchBand({ className = "" }: { className?: string }) {
           <stop offset="0%" stopColor="#fffaf0" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#b2905e" stopOpacity="0.5" />
         </linearGradient>
+        <radialGradient id="lamplight">
+          <stop offset="0%" stopColor="#ffb648" stopOpacity="0.4" />
+          <stop offset="60%" stopColor="#ff9a2e" stopOpacity="0.12" />
+          <stop offset="100%" stopColor="#ff9a2e" stopOpacity="0" />
+        </radialGradient>
         <filter id="soffit" x="-20%" y="-20%" width="140%" height="140%">
           <feGaussianBlur stdDeviation="8" />
         </filter>
@@ -85,7 +90,16 @@ export function ArchBand({ className = "" }: { className?: string }) {
         <path d={`${inner} L ${W - JAMB} ${SPRING} L ${JAMB} ${SPRING} Z`} />
       </clipPath>
       <g clipPath="url(#arch-opening)">
+        <ellipse
+          className="arch-lamplight"
+          cx={W / 2}
+          cy={SPRING - 40}
+          rx={(W - JAMB * 2) * 0.62}
+          ry="150"
+          fill="url(#lamplight)"
+        />
         <Skyline
+          className="skyline-parallax"
           transform={`translate(${JAMB}, ${SPRING - SKYLINE_H * SKY_SCALE}) scale(${SKY_SCALE})`}
         />
       </g>

@@ -35,6 +35,7 @@ export function Garland({
   seed = 0,
   warm = "#e8820c",
   deep = "#c2560a",
+  sway = 6,
 }: {
   x: number;
   y: number;
@@ -42,6 +43,8 @@ export function Garland({
   seed?: number;
   warm?: string;
   deep?: string;
+  /** Seconds for one swing and back. */
+  sway?: number;
 }) {
   // Strung close enough that neighbours touch — a marigold string is packed
   // solid, not a row of beads on a thread.
@@ -63,7 +66,16 @@ export function Garland({
   }
 
   return (
-    <g aria-hidden="true">
+    <g
+      aria-hidden="true"
+      className="garland-sway"
+      style={{
+        // Pivots at the knot, not at the middle of the string.
+        transformOrigin: `${n(x)}px ${n(y)}px`,
+        animationDuration: `${sway}s`,
+        animationDelay: `${-seed}s`,
+      }}
+    >
       {/* The thread. */}
       <path
         d={`M ${n(x)} ${n(y)} Q ${n(x + 3)} ${n(y + length * 0.5)} ${n(x)} ${n(y + length)}`}

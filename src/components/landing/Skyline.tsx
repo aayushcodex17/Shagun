@@ -44,7 +44,13 @@ function chhatri(cx: number, baseY: number, w: number, h: number): string {
 export const SKYLINE_W = 600;
 export const SKYLINE_H = 150;
 
-export function Skyline({ transform }: { transform?: string }) {
+export function Skyline({
+  transform,
+  className,
+}: {
+  transform?: string;
+  className?: string;
+}) {
   const BASE = SKYLINE_H;
   const parts: string[] = [];
 
@@ -71,7 +77,7 @@ export function Skyline({ transform }: { transform?: string }) {
   }
 
   return (
-    <g transform={transform} aria-hidden="true">
+    <g transform={transform} className={className} aria-hidden="true">
       <defs>
         <linearGradient id="skyline-fade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#b2905e" stopOpacity="0.5" />
