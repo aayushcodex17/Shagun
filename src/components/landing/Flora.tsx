@@ -370,3 +370,45 @@ export function BlossomCluster({
     </g>
   );
 }
+
+/** A clipped shrub with small white flowers, for the foot of the card. */
+export function Shrub({
+  x,
+  baseY,
+  w = 44,
+  h = 30,
+  seed = 0,
+}: {
+  x: number;
+  baseY: number;
+  w?: number;
+  h?: number;
+  seed?: number;
+}) {
+  const lobes = Array.from({ length: 5 }, (_, i) => {
+    const t = (i / 4 - 0.5) * w;
+    // Varied radii, so the outline is a hedge rather than a row of circles.
+    const r = h * (0.5 + 0.36 * Math.sin(i * 2.3 + seed) + 0.1 * Math.cos(i * 4.1 + seed));
+    return `M ${t} 0 a ${r} ${r} 0 1 1 0.1 0 Z`;
+  }).join(" ");
+  return (
+    <g transform={`translate(${x}, ${baseY})`} aria-hidden="true">
+      <path d={lobes} fill="#3d5b32" />
+      <path d={lobes} fill="#4e7340" transform="translate(-1.6,-2.8)" />
+      <path d={lobes} fill="#5f8a4b" transform="translate(-3.4,-5.6)" opacity="0.55" />
+      {Array.from({ length: 7 }, (_, i) => {
+        const a = seed + i * 2.3;
+        return (
+          <circle
+            key={i}
+            cx={Math.round(Math.sin(a) * w * 0.42 * 10) / 10}
+            cy={Math.round((-h * 0.5 + Math.cos(a) * h * 0.34) * 10) / 10}
+            r="2"
+            fill="#f6f2e2"
+            opacity="0.8"
+          />
+        );
+      })}
+    </g>
+  );
+}

@@ -1,13 +1,12 @@
 import { cuspedArch } from "@/components/landing/arch-path";
 import { Diya, DiyaDefs } from "@/components/landing/Diya";
-import { Camel, Shrub } from "@/components/landing/Camel";
-import { Chrysanthemum, Jasmine, Marigold, Rose } from "@/components/landing/Flora";
+import { Chrysanthemum, Jasmine, Marigold, Rose, Shrub } from "@/components/landing/Flora";
 import { Peacock } from "@/components/landing/Peacock";
 
 const W = 1000;
 const BALUSTRADE_H = 132;
 /** The balustrade, plus a strip of ground beneath it for the camels. */
-const H = 258;
+const H = 196;
 const RAIL = 15;
 const BAYS = 14;
 
@@ -84,8 +83,8 @@ export function JaliBand({ className = "" }: { className?: string }) {
       <Jasmine x={W * 0.885} y={RAIL - 3} r={5} />
 
       {/* Peacocks standing at each end of the rail, as on a real jharokha. */}
-      <Peacock x={76} baseY={RAIL} scale={1.45} />
-      <Peacock x={W - 76} baseY={RAIL} scale={1.45} flip />
+      <Peacock x={128} baseY={RAIL} scale={1.35} />
+      <Peacock x={W - 128} baseY={RAIL} scale={1.35} flip />
 
       {/* ---- The ground below ----
           Drawn after the rails: the camels stand in front of the balustrade
@@ -96,9 +95,6 @@ export function JaliBand({ className = "" }: { className?: string }) {
       <Shrub x={404} baseY={H - 1} w={56} h={26} seed={2.4} />
       <Shrub x={598} baseY={H - 1} w={56} h={26} seed={5.2} />
 
-      {/* A decorated pair facing each other across the foot of the card. */}
-      <Camel x={126} baseY={H + 6} scale={1.32} />
-      <Camel x={W - 126} baseY={H + 6} scale={1.32} flip />
 
       {/* Lamps along the rail, each on its own phase. */}
       {[0.08, 0.26, 0.5, 0.74, 0.92].map((t, i) => (
