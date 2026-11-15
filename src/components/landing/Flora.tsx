@@ -6,6 +6,10 @@ export const FLORA = {
   marigold: ["#f59018", "#cf5f09"],
   leaf: ["#3f8c43", "#276230"],
   leafLight: ["#5bab53", "#36803b"],
+  jasmine: ["#fffdf5", "#b98f4e"],
+  lotus: ["#f06292", "#c2185b"],
+  hibiscus: ["#e02424", "#9b1111"],
+  chrys: ["#fdd663", "#e0a21a"],
 } as const;
 
 /** A mango leaf — the one strung on every toran. */
@@ -110,11 +114,14 @@ export function FloralSpray({
   y,
   scale = 1,
   flip = false,
+  variant = 0,
 }: {
   x: number;
   y: number;
   scale?: number;
   flip?: boolean;
+  /** Picks which mix of blooms this spray carries, 0–3. */
+  variant?: 0 | 1 | 2 | 3;
 }) {
   const stems = [-62, -34, -8, 18, 44];
   return (
@@ -142,12 +149,143 @@ export function FloralSpray({
         </g>
       ))}
 
-      {/* Blooms, clustered at the heart of the spray. */}
-      <Rose x={2} y={-6} r={10} />
-      <Rose x={20} y={12} r={7.5} tone={FLORA.blush} />
-      <Marigold x={-16} y={10} r={7.5} />
-      <Marigold x={14} y={-22} r={6} />
-      <Rose x={-6} y={22} r={5.5} tone={FLORA.blush} />
+      {/* Blooms, clustered at the heart of the spray. Each spray draws a
+          different mix, so four of them around one card do not read as the
+          same stamp repeated. */}
+      {variant === 0 && (
+        <>
+          <Lotus x={2} y={-8} r={13} />
+          <Rose x={21} y={13} r={7.5} tone={FLORA.blush} />
+          <Marigold x={-17} y={10} r={7.5} />
+          <Jasmine x={14} y={-25} r={6} />
+          <Jasmine x={-6} y={24} r={5} />
+        </>
+      )}
+      {variant === 1 && (
+        <>
+          <Rose x={0} y={-7} r={10.5} />
+          <Hibiscus x={21} y={11} r={9} angle={18} />
+          <Chrysanthemum x={-17} y={9} r={8} />
+          <Jasmine x={12} y={-25} r={5.5} />
+          <Marigold x={-5} y={24} r={6} />
+        </>
+      )}
+      {variant === 2 && (
+        <>
+          <Hibiscus x={1} y={-8} r={11} angle={-10} />
+          <Lotus x={20} y={14} r={9} />
+          <Jasmine x={-17} y={8} r={6} />
+          <Chrysanthemum x={13} y={-24} r={6.5} />
+          <Rose x={-6} y={23} r={6} tone={FLORA.blush} />
+        </>
+      )}
+      {variant === 3 && (
+        <>
+          <Chrysanthemum x={1} y={-8} r={10} />
+          <Rose x={20} y={12} r={8} />
+          <Marigold x={-16} y={11} r={8} />
+          <Hibiscus x={13} y={-24} r={7} angle={25} />
+          <Jasmine x={-6} y={23} r={5.5} />
+        </>
+      )}
+    </g>
+  );
+}
+
+/**
+ * Jasmine — mogra. Five narrow petals around a pale eye, strung by the
+ * thousand into the gajra a bride wears in her hair. White, so it is the one
+ * flower here that reads against the warm stone rather than into it.
+ */
+export function Jasmine({ x, y, r = 5.5 }: { x: number; y: number; r?: number }) {
+  const petals: string[] = [];
+  for (let i = 0; i < 5; i += 1) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    const px = Math.cos(a) * r * 0.62;
+    const py = Math.sin(a) * r * 0.62;
+    petals.push(
+      `M 0 0 Q ${n(px * 0.7 - Math.sin(a) * r * 0.3)} ${n(py * 0.7 + Math.cos(a) * r * 0.3)} ${n(px * 1.5)} ${n(py * 1.5)} Q ${n(px * 0.7 + Math.sin(a) * r * 0.3)} ${n(py * 0.7 - Math.cos(a) * r * 0.3)} 0 0 Z`,
+    );
+  }
+  return (
+    <g transform={`translate(${n(x)}, ${n(y)})`}>
+      {/* A soft shadow under the bloom: white on cream has almost no
+          contrast of its own, and the outline alone reads as a wire frame. */}
+      <path d={petals.join(" ")} fill="#8a6a2e" opacity="0.22" transform="translate(0.8, 1.1)" />
+      <path
+        d={petals.join(" ")}
+        fill={FLORA.jasmine[0]}
+        stroke={FLORA.jasmine[1]}
+        strokeWidth="0.75"
+        strokeLinejoin="round"
+      />
+      <circle cx="0" cy="0" r={n(r * 0.24)} fill="#f2c94c" />
+    </g>
+  );
+}
+
+/** Lotus — kamal. Three ranks of pointed petals opening from a gold heart. */
+export function Lotus({ x, y, r = 13 }: { x: number; y: number; r?: number }) {
+  const rank = (count: number, len: number, wide: number, spin: number, fill: string) => {
+    const out: string[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const a = (i / count) * Math.PI * 2 + spin;
+      const tx = Math.cos(a) * r * len;
+      const ty = Math.sin(a) * r * len;
+      const nx = -Math.sin(a) * r * wide;
+      const ny = Math.cos(a) * r * wide;
+      out.push(`M 0 0 Q ${n(nx)} ${n(ny)} ${n(tx)} ${n(ty)} Q ${n(-nx)} ${n(-ny)} 0 0 Z`);
+    }
+    return <path d={out.join(" ")} fill={fill} />;
+  };
+  return (
+    <g transform={`translate(${n(x)}, ${n(y)})`}>
+      {rank(8, 1, 0.34, 0, FLORA.lotus[1])}
+      {rank(8, 0.72, 0.3, Math.PI / 8, FLORA.lotus[0])}
+      {rank(6, 0.4, 0.26, 0, "#f8bbd0")}
+      <circle cx="0" cy="0" r={n(r * 0.17)} fill={FLORA.chrys[1]} />
+    </g>
+  );
+}
+
+/** Hibiscus — gudhal. Five broad petals and a stamen that juts past them. */
+export function Hibiscus({ x, y, r = 10, angle = 0 }: { x: number; y: number; r?: number; angle?: number }) {
+  const petals: string[] = [];
+  for (let i = 0; i < 5; i += 1) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    const px = Math.cos(a) * r * 0.66;
+    const py = Math.sin(a) * r * 0.66;
+    petals.push(
+      `M ${n(px)} ${n(py)} m ${n(-r * 0.52)} 0 a ${n(r * 0.52)} ${n(r * 0.47)} 0 1 0 ${n(r * 1.04)} 0 a ${n(r * 0.52)} ${n(r * 0.47)} 0 1 0 ${n(-r * 1.04)} 0 Z`,
+    );
+  }
+  return (
+    <g transform={`translate(${n(x)}, ${n(y)}) rotate(${n(angle)})`}>
+      <path d={petals.join(" ")} fill={FLORA.hibiscus[0]} />
+      <circle cx="0" cy="0" r={n(r * 0.3)} fill={FLORA.hibiscus[1]} />
+      <path d={`M 0 0 L ${n(r * 0.1)} ${n(-r * 1.05)}`} stroke={FLORA.chrys[1]} strokeWidth="1.1" />
+      <circle cx={n(r * 0.1)} cy={n(-r * 1.05)} r={n(r * 0.16)} fill={FLORA.chrys[0]} />
+    </g>
+  );
+}
+
+/** Chrysanthemum — a dense wheel of ray petals. */
+export function Chrysanthemum({ x, y, r = 9 }: { x: number; y: number; r?: number }) {
+  const rays: string[] = [];
+  for (let ring = 0; ring < 2; ring += 1) {
+    const count = ring ? 11 : 14;
+    const len = ring ? 0.62 : 1;
+    for (let i = 0; i < count; i += 1) {
+      const a = (i / count) * Math.PI * 2 + ring * 0.21;
+      rays.push(
+        `M 0 0 L ${n(Math.cos(a) * r * len)} ${n(Math.sin(a) * r * len)}`,
+      );
+    }
+  }
+  return (
+    <g transform={`translate(${n(x)}, ${n(y)})`}>
+      <path d={rays.join(" ")} stroke={FLORA.chrys[0]} strokeWidth={n(r * 0.26)} strokeLinecap="round" />
+      <circle cx="0" cy="0" r={n(r * 0.27)} fill={FLORA.chrys[1]} />
     </g>
   );
 }

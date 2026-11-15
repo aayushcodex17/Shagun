@@ -1,5 +1,6 @@
 import { cuspedArch } from "@/components/landing/arch-path";
 import { Diya, DiyaDefs } from "@/components/landing/Diya";
+import { Chrysanthemum, Jasmine, Marigold, Rose } from "@/components/landing/Flora";
 
 const W = 1000;
 const H = 132;
@@ -67,6 +68,16 @@ export function JaliBand({ className = "" }: { className?: string }) {
       <rect x="0" y="0" width={W} height="3" fill="#fff6e4" opacity="0.8" />
       <rect x="0" y={H - RAIL} width={W} height={RAIL} fill="#dcc294" />
       <rect x="0" y={H - 3} width={W} height="3" fill="#a9875a" opacity="0.6" />
+
+      {/* Blooms scattered along the rail, between the lamps. */}
+      <Rose x={W * 0.17} y={RAIL - 5} r={7} />
+      <Jasmine x={W * 0.235} y={RAIL - 3} r={5} />
+      <Chrysanthemum x={W * 0.38} y={RAIL - 5} r={6.5} />
+      <Marigold x={W * 0.44} y={RAIL - 3} r={6} />
+      <Jasmine x={W * 0.62} y={RAIL - 3} r={5} />
+      <Rose x={W * 0.675} y={RAIL - 5} r={7} />
+      <Marigold x={W * 0.83} y={RAIL - 4} r={6.5} />
+      <Jasmine x={W * 0.885} y={RAIL - 3} r={5} />
 
       {/* Lamps along the rail, each on its own phase. */}
       {[0.08, 0.26, 0.5, 0.74, 0.92].map((t, i) => (

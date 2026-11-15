@@ -1,4 +1,4 @@
-import { FLORA, Leaf } from "@/components/landing/Flora";
+import { FLORA, Jasmine, Leaf } from "@/components/landing/Flora";
 
 const n = (v: number) => Math.round(v * 10) / 10;
 
@@ -38,6 +38,7 @@ export function Garland({
   warm = "#e8820c",
   deep = "#c2560a",
   sway = 6,
+  kind = "marigold",
 }: {
   x: number;
   y: number;
@@ -47,21 +48,27 @@ export function Garland({
   deep?: string;
   /** Seconds for one swing and back. */
   sway?: number;
+  /** Marigold strings are the default; jasmine is the white gajra. */
+  kind?: "marigold" | "jasmine";
 }) {
   // Strung close enough that neighbours touch — a marigold string is packed
   // solid, not a row of beads on a thread.
-  const count = Math.max(4, Math.round(length / 11));
+  const jasmine = kind === "jasmine";
+  // A gajra is strung finer than a marigold string.
+  const count = Math.max(4, Math.round(length / (jasmine ? 9.5 : 11)));
   const blooms: string[] = [];
   const shadows: string[] = [];
   const hearts: string[] = [];
+  const positions: Array<[number, number, number]> = [];
 
   for (let i = 0; i < count; i += 1) {
     const t = i / (count - 1);
     const cy = y + length * t;
     // Tapers toward the bottom, the way a real string is tied.
-    const r = 8.4 - t * 2.6;
+    const r = (jasmine ? 7.6 : 8.4) - t * (jasmine ? 1.9 : 2.6);
     // A slight sway, so the string is not a ruler.
     const cx = x + Math.sin(t * 3.1 + seed) * 3;
+    positions.push([cx, cy, r]);
     blooms.push(bloom(cx, cy, r, seed + i * 0.7));
     shadows.push(bloom(cx + 0.7, cy + 1, r, seed + i * 0.7));
     hearts.push(`M ${n(cx)} ${n(cy)} m ${n(-r * 0.26)} 0 a ${n(r * 0.26)} ${n(r * 0.26)} 0 1 0 ${n(r * 0.52)} 0 a ${n(r * 0.26)} ${n(r * 0.26)} 0 1 0 ${n(-r * 0.52)} 0 Z`);
@@ -90,11 +97,19 @@ export function Garland({
         strokeWidth="0.8"
         opacity="0.5"
       />
-      <path d={shadows.join(" ")} fill={deep} opacity="0.25" />
-      <path d={blooms.join(" ")} fill={warm} opacity="0.95" />
-      <path d={blooms.join(" ")} fill="none" stroke={deep} strokeWidth="0.5" opacity="0.45" />
-      {/* A darker heart gives each bloom a centre to read at small sizes. */}
-      <path d={hearts.join(" ")} fill={deep} opacity="0.55" />
+      {jasmine ? (
+        // Drawn as real five-petal blooms rather than a packed mass: white
+        // needs its outline to read, where orange carries on silhouette.
+        positions.map(([cx, cy, r], i) => <Jasmine key={i} x={cx} y={cy} r={r} />)
+      ) : (
+        <>
+          <path d={shadows.join(" ")} fill={deep} opacity="0.25" />
+          <path d={blooms.join(" ")} fill={warm} opacity="0.95" />
+          <path d={blooms.join(" ")} fill="none" stroke={deep} strokeWidth="0.5" opacity="0.45" />
+          {/* A darker heart gives each bloom a centre to read at small sizes. */}
+          <path d={hearts.join(" ")} fill={deep} opacity="0.55" />
+        </>
+      )}
     </g>
   );
 }
