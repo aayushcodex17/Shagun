@@ -42,12 +42,27 @@ Neon's HTTP driver, anything else uses node-postgres. So you can develop
 offline against a local cluster:
 
 ```bash
-initdb -D ./.pgdata -U postgres --auth=trust
-pg_ctl -D ./.pgdata -o "-p 55432 -c unix_socket_directories=''" -l pg.log start
+PGDATA="$HOME/.local/share/shagun-pgdata"
+initdb -D "$PGDATA" -U postgres --auth=trust
+pg_ctl -D "$PGDATA" -o "-p 55432 -c unix_socket_directories=''" -l "$PGDATA/pg.log" start
 createdb -h 127.0.0.1 -p 55432 -U postgres shagun
 
 DATABASE_URL="postgres://postgres@127.0.0.1:55432/shagun" pnpm db:push
 DATABASE_URL="postgres://postgres@127.0.0.1:55432/shagun" pnpm dev
+```
+
+**Do not put the cluster under `/tmp`.** macOS periodically sweeps it and
+will delete files from inside a running cluster — including `PG_VERSION`,
+the configs and the `pg_multixact` segments — which leaves a data directory
+that looks intact but cannot be started or repaired. Keep it somewhere
+durable such as `~/.local/share`.
+
+Restart it after a reboot with:
+
+```bash
+pg_ctl -D "$HOME/.local/share/shagun-pgdata" \
+  -o "-p 55432 -c unix_socket_directories=''" \
+  -l "$HOME/.local/share/shagun-pgdata/pg.log" start
 ```
 
 ### Environment
