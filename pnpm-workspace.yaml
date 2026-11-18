@@ -2,3 +2,10 @@ allowBuilds:
   esbuild: true
   sharp: false
   unrs-resolver: false
+
+# Both advisories are in transitive DEV dependencies — drizzle-kit pulls an old
+# esbuild, eslint-config-next an old minimatch — so neither reaches the
+# production bundle. Pinned forward anyway, since it costs nothing.
+overrides:
+  esbuild: '>=0.25.0'
+  minimatch: '>=11.0.1'
